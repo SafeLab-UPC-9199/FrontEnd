@@ -5,9 +5,10 @@ export interface SignInRequest {
 
 export interface SignInResponse {
   id: number;
-  email: string;
-  fullName: string;
+  /** Backend serializes the account email in `username` (AuthenticatedUserResource). */
+  username: string;
   token: string;
+  roles: string[];
 }
 
 export interface SignUpRequest {

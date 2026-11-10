@@ -18,7 +18,9 @@ export class AuthenticationApiService implements AuthenticationPort {
   signIn(email: string, password: string): Observable<AuthenticatedUser> {
     const body: SignInRequest = { email, password };
     return this.http.post<SignInResponse>(`${this.baseUrl}${this.authPath}/sign-in`, body).pipe(
-      map(response => new AuthenticatedUser(response.id, response.email, response.fullName, response.token))
+      // The API returns { id, username, token, roles } with the email inside
+      // `username`; map it to the domain model the app stores and displays.
+      map(response => new AuthenticatedUser(response.id, response.username, response.username, response.token))
     );
   }
 
