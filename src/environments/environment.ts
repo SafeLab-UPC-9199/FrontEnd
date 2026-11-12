@@ -3,6 +3,7 @@ export const environment = {
   platformProviderApiBaseUrl: 'https://backend-5mih.onrender.com',
   platformProviderAuthenticationEndpointPath: '/api/v1/authentication',
   platformProviderAlertsEndpointPath: '/api/v1/alerts',
+  platformProviderIncidentsEndpointPath: '/api/v1/incidents',
 
   platformProviderTelemetryAlertsEndpointPath: '/api/v1/telemetry/alerts',
   platformProviderTelemetryLaboratoriesEndpointPath: '/api/v1/telemetry/laboratories',

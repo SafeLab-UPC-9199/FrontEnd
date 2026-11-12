@@ -5,6 +5,7 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { EscalateSupervisorDialog } from '../escalate-dialog/escalate-supervisor-dialog';
 import { AlertsStore } from '../../../application/alerts.store';
+import { AlertsApi } from '../../../infrastructure/alerts-api';
 import { TemperatureReadingApi } from '../../../../telemetry/infrastructure/temperature-reading-api';
 import { TemperatureReading } from '../../../../telemetry/domain/model/temperature-reading.entity';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -21,6 +22,7 @@ export class IncidentViewPage {
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly alertsStore = inject(AlertsStore);
+  private readonly alertsApi = inject(AlertsApi);
   private readonly telemetryApi = inject(TemperatureReadingApi);
 
   readonly alertId = signal<number | null>(null);
@@ -374,11 +376,52 @@ export class IncidentViewPage {
 
   openEscalate(): void {
     const currentAlert = this.alert();
-    this.dialog.open(EscalateSupervisorDialog, {
+    const dialogRef = this.dialog.open(EscalateSupervisorDialog, {
       data: {
         equipmentName: this.affectedEquipment(),
         incidentDescription: currentAlert ? currentAlert.title : 'Temperature Critical'
       }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      const id = this.alertId();
+      if (result && id) {
+        const role = result.reason || 'SUPERVISOR';
+        this.alertsApi.escalateIncident(id, role).subscribe({
+          next: () => this.alertsStore.loadAlerts(),
+          error: () => this.alertsStore.loadAlerts()
+        });
+      }
+    });
+  }
+
+  onAcknowledge(): void {
+    const id = this.alertId();
+    if (!id) return;
+    this.alertsStore.acknowledgeAlert(id);
+    this.alertsApi.acknowledgeIncident(id).subscribe({
+      next: () => this.alertsStore.loadAlerts(),
+      error: () => this.alertsStore.loadAlerts()
+    });
+  }
+
+  onAttend(): void {
+    const id = this.alertId();
+    if (!id) return;
+    this.alertsStore.attendAlert(id);
+    this.alertsApi.attendIncident(id).subscribe({
+      next: () => this.alertsStore.loadAlerts(),
+      error: () => this.alertsStore.loadAlerts()
+    });
+  }
+
+  onClose(): void {
+    const id = this.alertId();
+    if (!id) return;
+    this.alertsStore.closeAlert(id);
+    this.alertsApi.closeIncident(id).subscribe({
+      next: () => this.alertsStore.loadAlerts(),
+      error: () => this.alertsStore.loadAlerts()
     });
   }
 }

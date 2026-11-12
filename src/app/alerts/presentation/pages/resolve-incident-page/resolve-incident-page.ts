@@ -4,6 +4,7 @@ import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { AlertsStore } from '../../../application/alerts.store';
+import { AlertsApi } from '../../../infrastructure/alerts-api';
 import { Alert } from '../../../domain/model/alert.entity';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -21,6 +22,7 @@ export class ResolveIncidentPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly alertsStore = inject(AlertsStore);
+  private readonly alertsApi = inject(AlertsApi);
 
   resolutionNote = signal<string>('');
   resolutionType = signal<ResolutionType>('manual');
@@ -102,7 +104,7 @@ export class ResolveIncidentPage {
   }
 
   get canConfirm(): boolean {
-    return this.resolutionNote().trim().length > 0;
+    return this.resolutionNote().trim().length >= 10;
   }
 
   setResolutionType(type: ResolutionType): void {
@@ -169,27 +171,24 @@ export class ResolveIncidentPage {
     if (id) {
       const currentAlert = this.alertsStore.getAlertById(id)();
       if (currentAlert) {
-        const updatedAlert = new Alert({
-          id: currentAlert.id,
-          title: currentAlert.title,
-          description: currentAlert.description,
-          severity: currentAlert.severity,
-          status: 'RESOLVED',
-          metrics: currentAlert.metrics,
-          createdAt: currentAlert.createdAt,
-          laboratoryId: currentAlert.laboratoryId,
-          labName: currentAlert.labName,
-          labLocation: currentAlert.labLocation,
-          sensorId: currentAlert.sensorId,
-          sensorName: currentAlert.sensorName,
-          equipmentName: currentAlert.equipmentName
+        const note = this.resolutionNote().trim();
+        this.alertsApi.resolveAlert(id).subscribe({
+          next: () => this.alertsStore.loadAlerts(),
+          error: () => this.alertsStore.loadAlerts()
         });
-
-        this.alertsStore.updateAlert(updatedAlert);
-        this.router.navigate(['/alerts']);
+        this.alertsApi.resolveIncident(id, note).subscribe({
+          next: () => {
+            this.alertsStore.loadAlerts();
+            this.router.navigate(['/alerts']);
+          },
+          error: () => {
+            this.alertsStore.loadAlerts();
+            this.router.navigate(['/alerts']);
+          }
+        });
+        return;
       }
-    } else {
-      this.router.navigate(['/alerts']);
     }
+    this.router.navigate(['/alerts']);
   }
 }

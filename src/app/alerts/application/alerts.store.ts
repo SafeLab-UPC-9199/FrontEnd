@@ -70,6 +70,62 @@ export class AlertsStore {
     });
   }
 
+  acknowledgeAlert(id: number): void {
+    this.loadingSignal.set(true);
+    this.alertsApi.acknowledgeAlert(id).subscribe({
+      next: updated => {
+        this.alertsSignal.update(alerts => alerts.map(a => a.id === updated.id ? updated : a));
+        this.loadingSignal.set(false);
+      },
+      error: err => {
+        this.errorSignal.set(this.formatError(err, 'Failed to acknowledge alert'));
+        this.loadingSignal.set(false);
+      }
+    });
+  }
+
+  attendAlert(id: number): void {
+    this.loadingSignal.set(true);
+    this.alertsApi.attendAlert(id).subscribe({
+      next: updated => {
+        this.alertsSignal.update(alerts => alerts.map(a => a.id === updated.id ? updated : a));
+        this.loadingSignal.set(false);
+      },
+      error: err => {
+        this.errorSignal.set(this.formatError(err, 'Failed to attend alert'));
+        this.loadingSignal.set(false);
+      }
+    });
+  }
+
+  resolveAlert(id: number): void {
+    this.loadingSignal.set(true);
+    this.alertsApi.resolveAlert(id).subscribe({
+      next: updated => {
+        this.alertsSignal.update(alerts => alerts.map(a => a.id === updated.id ? updated : a));
+        this.loadingSignal.set(false);
+      },
+      error: err => {
+        this.errorSignal.set(this.formatError(err, 'Failed to resolve alert'));
+        this.loadingSignal.set(false);
+      }
+    });
+  }
+
+  closeAlert(id: number): void {
+    this.loadingSignal.set(true);
+    this.alertsApi.closeAlert(id).subscribe({
+      next: updated => {
+        this.alertsSignal.update(alerts => alerts.map(a => a.id === updated.id ? updated : a));
+        this.loadingSignal.set(false);
+      },
+      error: err => {
+        this.errorSignal.set(this.formatError(err, 'Failed to close alert'));
+        this.loadingSignal.set(false);
+      }
+    });
+  }
+
   loadAlerts(): void {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);

@@ -172,6 +172,36 @@
   background-color: white;
 }
 
+.pill-acknowledged {
+  border: 1px solid #93c5fd;
+  color: #1d4ed8;
+  background-color: #eff6ff;
+}
+
+.pill-in-progress {
+  border: 1px solid #fed7aa;
+  color: #c2410c;
+  background-color: #fff7ed;
+}
+
+.pill-escalated {
+  border: 1px solid #fbcfe8;
+  color: #be185d;
+  background-color: #fdf2f8;
+}
+
+.pill-resolved {
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  background-color: #f0fdf4;
+}
+
+.pill-closed {
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  background-color: #f8fafc;
+}
+
 .red-dot-small {
   width: 6px;
   height: 6px;
