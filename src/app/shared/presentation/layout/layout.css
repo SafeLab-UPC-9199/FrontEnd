@@ -1,6 +1,6 @@
 .app-container {
   height: 100vh;
-  background: #f5f7fb;
+  background: var(--background-color);
 }
 
 .app-sidenav {
@@ -22,7 +22,6 @@ mat-sidenav-content {
   overflow: auto;
 }
 
-/* Overlay backdrop when mobile sidebar is open */
 .sidebar-overlay {
   position: fixed;
   top: 0;
@@ -48,7 +47,6 @@ mat-sidenav-content {
   }
 }
 
-/* Mobile: full-width content */
 @media (max-width: 768px) {
   .app-sidenav {
     width: 260px;
@@ -64,25 +62,25 @@ mat-sidenav-content {
 .global-status-banner {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 12px 24px;
   font-size: 13px;
-  font-weight: 600;
-  font-family: 'Inter', sans-serif;
-  animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  font-weight: 500;
+  font-family: var(--font-family);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .warning-banner {
   background-color: #fffbeb;
-  color: #b45309;
-  border-bottom: 1px solid #fef3c7;
+  color: #92400e;
+  border-bottom-color: #fde68a;
 }
 
 .error-banner {
   background-color: #fef2f2;
   color: #b91c1c;
-  border-bottom: 1px solid #fee2e2;
+  border-bottom-color: #fecaca;
 }
 
 .banner-icon {
@@ -97,15 +95,17 @@ mat-sidenav-content {
 
 .banner-text {
   line-height: 1.4;
+  flex: 1;
 }
 
-@keyframes slideDown {
-  from {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+.banner-action {
+  color: #92400e;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.banner-action:hover,
+.banner-action:focus-visible {
+  color: #78350f;
 }

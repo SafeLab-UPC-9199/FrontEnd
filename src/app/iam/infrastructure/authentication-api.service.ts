@@ -13,14 +13,33 @@ import { SignInRequest, SignInResponse, SignUpRequest } from './authentication.d
 export class AuthenticationApiService implements AuthenticationPort {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.platformProviderApiBaseUrl;
-  private readonly authPath = (environment as any).platformProviderAuthenticationEndpointPath || '/api/v1/authentication';
+  private readonly authPath = environment.platformProviderAuthenticationEndpointPath || '/api/v1/authentication';
 
-  signIn(email: string, password: string): Observable<AuthenticatedUser> {
-    const body: SignInRequest = { email, password };
+  signIn(
+    email: string,
+    password: string,
+    totpCode?: string,
+    backupCode?: string
+  ): Observable<AuthenticatedUser> {
+    const body: SignInRequest = {
+      email,
+      password,
+      ...(totpCode ? { totpCode } : {}),
+      ...(backupCode ? { backupCode } : {})
+    };
     return this.http.post<SignInResponse>(`${this.baseUrl}${this.authPath}/sign-in`, body).pipe(
-      // The API returns { id, username, token, roles } with the email inside
-      // `username`; map it to the domain model the app stores and displays.
-      map(response => new AuthenticatedUser(response.id, response.username, response.username, response.token))
+      map(response => new AuthenticatedUser(
+        response.id,
+        response.username,
+        response.username,
+        response.token ?? '',
+        response.roles ?? [],
+        response.workspaceId,
+        Boolean(response.atRisk),
+        Boolean(response.passwordExpired),
+        response.securityStatus ?? 'OK',
+        Boolean(response.twoFactorRequired)
+      ))
     );
   }
 

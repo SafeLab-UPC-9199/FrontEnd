@@ -1,11 +1,9 @@
 <mat-sidenav-container class="app-container">
 
-  <!-- Overlay for mobile when sidebar is open -->
   @if (isMobile && sidenavOpened) {
     <div class="sidebar-overlay" (click)="closeSidenav()"></div>
   }
 
-  <!-- SIDEBAR -->
   <mat-sidenav
     #sidenav
     [mode]="isMobile ? 'over' : 'side'"
@@ -15,9 +13,16 @@
     <app-sidebar></app-sidebar>
   </mat-sidenav>
 
-  <!-- CONTENIDO -->
   <mat-sidenav-content [class.with-secondary-sidebar]="hasSecondarySidebar">
     <app-topbar [showHamburger]="isMobile" (hamburgerClick)="toggleSidenav()"></app-topbar>
+
+    @if (showAtRiskBanner()) {
+      <div class="global-status-banner warning-banner" role="alert">
+        <mat-icon class="banner-icon">warning</mat-icon>
+        <span class="banner-text">{{ 'layout.security.atRiskWarning' | translate }}</span>
+        <a routerLink="/settings/security-access" class="banner-action">{{ 'layout.security.updatePasswordLink' | translate }}</a>
+      </div>
+    }
 
     @if (systemStatus() === 'DISCONNECTED') {
       <div class="global-status-banner warning-banner">

@@ -23,6 +23,7 @@
     "@ngx-translate/http-loader": "^17.0.0",
     "apexcharts": "5.11.0",
     "ng-apexcharts": "2.4.0",
+    "qrcode-generator": "^2.0.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
@@ -33,6 +34,7 @@
     "@angular/cli": "^21.2.7",
     "@angular/compiler-cli": "^21.2.9",
     "@types/jasmine": "~5.1.0",
+    "@types/qrcode-generator": "^0.0.16",
     "baseline-browser-mapping": "^2.10.20",
     "jasmine-core": "~5.9.0",
     "json-server": "^0.17.4",

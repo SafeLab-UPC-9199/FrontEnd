@@ -6,7 +6,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink, ActivatedRoute } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthStore } from '../../../application/auth.store';
 
 @Component({
@@ -27,17 +27,25 @@ import { AuthStore } from '../../../application/auth.store';
 export class LoginPageComponent implements OnInit {
   readonly authStore = inject(AuthStore);
   private readonly route = inject(ActivatedRoute);
+  private readonly translate = inject(TranslateService);
 
   email = '';
   password = '';
+  totpCode = '';
+  backupCode = '';
+  useBackupCode = false;
   rememberMe = false;
   showPassword = false;
   successMessage: string | null = null;
+  sessionNotice: string | null = null;
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       if (params['confirmed'] === 'true') {
-        this.successMessage = 'Account confirmed successfully! Please sign in.';
+        this.successMessage = this.translate.instant('iam.login.accountConfirmed');
+      }
+      if (params['sessionExpired'] === 'true') {
+        this.sessionNotice = this.translate.instant('iam.login.sessionExpiredNotice');
       }
       if (params['email']) {
         this.email = params['email'];
@@ -49,10 +57,37 @@ export class LoginPageComponent implements OnInit {
     this.showPassword = !this.showPassword;
   }
 
+  toggleBackupCode(): void {
+    this.useBackupCode = !this.useBackupCode;
+    this.totpCode = '';
+    this.backupCode = '';
+  }
+
+  onCancelTwoFactor(): void {
+    this.totpCode = '';
+    this.backupCode = '';
+    this.useBackupCode = false;
+    this.authStore.resetTwoFactor();
+  }
+
   onSignIn(): void {
-    if (this.email && this.password) {
-      this.authStore.signIn(this.email, this.password);
+    if (!this.email || !this.password) return;
+    if (this.authStore.twoFactorRequired()) {
+      const totp = this.useBackupCode ? undefined : this.totpCode.trim();
+      const backup = this.useBackupCode ? this.backupCode.trim() : undefined;
+      if (!totp && !backup) return;
+      this.authStore.signIn(this.email, this.password, totp, backup);
+      return;
     }
+    this.sessionNotice = null;
+    this.authStore.signIn(this.email, this.password);
+  }
+
+  canSubmit(): boolean {
+    if (this.authStore.loading()) return false;
+    if (!this.email || !this.password) return false;
+    if (!this.authStore.twoFactorRequired()) return true;
+    return this.useBackupCode ? this.backupCode.trim().length >= 6 : this.totpCode.trim().length === 6;
   }
 
   onClearTestUsers(): void {

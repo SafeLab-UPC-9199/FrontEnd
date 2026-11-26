@@ -1,104 +1,432 @@
 <div class="page-body">
 
+  <mat-card appearance="outlined" class="section-card status-card">
+    <mat-card-content class="card-content">
+      <div class="card-header-row">
+        <div>
+          <h2 class="card-title">{{ 'settingsPage.securityAccess.statusTitle' | translate }}</h2>
+          <p class="card-subtitle">{{ 'settingsPage.securityAccess.statusSubtitle' | translate }}</p>
+        </div>
+        <button mat-stroked-button type="button" (click)="securityStore.loadStatus()" [disabled]="securityStore.statusLoading()">
+          <mat-icon>refresh</mat-icon>
+          <span>{{ 'settingsPage.securityAccess.refresh' | translate }}</span>
+        </button>
+      </div>
+
+      @if (securityStore.statusLoading() && !securityStore.status()) {
+        <div class="state-box" role="status">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>{{ 'settingsPage.securityAccess.loadingStatus' | translate }}</span>
+        </div>
+      } @else if (securityStore.statusError() && !securityStore.status()) {
+        <div class="state-box state-error" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ securityStore.statusError() }}</span>
+          <button mat-stroked-button type="button" (click)="securityStore.loadStatus()">
+            {{ 'settingsPage.securityAccess.retry' | translate }}
+          </button>
+        </div>
+      } @else if (securityStore.status(); as status) {
+        <div class="status-metrics-grid">
+          <div class="metric-item">
+            <span class="metric-label">{{ 'settingsPage.securityAccess.accountStatus' | translate }}</span>
+            <span class="status-pill" [attr.data-tone]="statusTone(status.securityStatus, status.atRisk, status.passwordExpired)">
+              {{ status.securityStatus || (status.atRisk ? 'AT_RISK' : 'OK') }}
+            </span>
+          </div>
+
+          <div class="metric-item">
+            <span class="metric-label">{{ 'settingsPage.securityAccess.twoFactorStatus' | translate }}</span>
+            <span class="status-pill" [attr.data-tone]="status.twoFactorEnabled ? 'ok' : 'warning'">
+              {{ (status.twoFactorEnabled ? 'settingsPage.securityAccess.enabled' : 'settingsPage.securityAccess.disabled') | translate }}
+            </span>
+          </div>
+
+          <div class="metric-item">
+            <span class="metric-label">{{ 'settingsPage.securityAccess.passwordState' | translate }}</span>
+            <span class="status-pill" [attr.data-tone]="status.passwordExpired ? 'warning' : 'ok'">
+              {{ (status.passwordExpired ? 'settingsPage.securityAccess.expired' : 'settingsPage.securityAccess.valid') | translate }}
+            </span>
+          </div>
+
+          <div class="metric-item">
+            <span class="metric-label">{{ 'settingsPage.securityAccess.failedAttempts' | translate }}</span>
+            <span class="metric-value">{{ status.failedAttempts }}</span>
+          </div>
+
+          <div class="metric-item">
+            <span class="metric-label">{{ 'settingsPage.securityAccess.activeSessionsCount' | translate }}</span>
+            <span class="metric-value">{{ status.activeSessionsCount }}</span>
+          </div>
+
+          @if (status.lockedUntil) {
+            <div class="metric-item">
+              <span class="metric-label">{{ 'settingsPage.securityAccess.lockedUntil' | translate }}</span>
+              <span class="metric-value text-error">{{ status.lockedUntil | date:'medium' }}</span>
+            </div>
+          }
+        </div>
+
+        @if (status.atRisk || status.passwordExpired) {
+          <div class="inline-alert warning-alert" role="alert">
+            <mat-icon>warning_amber</mat-icon>
+            <span>{{ 'settingsPage.securityAccess.atRiskDetail' | translate }}</span>
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+
   <div class="main-grid">
 
-    <!-- Change Password Card -->
-    <mat-card appearance="outlined" class="password-card">
+    <mat-card appearance="outlined" class="section-card">
       <mat-card-content class="card-content">
         <h2 class="card-title">{{ 'settingsPage.securityAccess.changePassword' | translate }}</h2>
 
         <form [formGroup]="passwordForm" (ngSubmit)="onUpdatePassword()" class="form-container">
           <div class="form-field">
-            <label class="field-label">{{ 'settingsPage.securityAccess.currentPassword' | translate }}</label>
+            <label class="field-label" for="current-password-input">{{ 'settingsPage.securityAccess.currentPassword' | translate }}</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <input matInput type="password" formControlName="currentPassword" [placeholder]="'settingsPage.securityAccess.' | translate">
+              <input id="current-password-input" matInput type="password" formControlName="currentPassword"
+                     [placeholder]="'settingsPage.securityAccess.passwordPlaceholder' | translate">
             </mat-form-field>
           </div>
 
           <div class="form-field">
-            <label class="field-label">{{ 'settingsPage.securityAccess.newPassword' | translate }}</label>
+            <label class="field-label" for="new-password-input">{{ 'settingsPage.securityAccess.newPassword' | translate }}</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <input matInput type="password" formControlName="newPassword" [placeholder]="'settingsPage.securityAccess.' | translate">
+              <input id="new-password-input" matInput type="password" formControlName="newPassword"
+                     [placeholder]="'settingsPage.securityAccess.passwordPlaceholder' | translate">
             </mat-form-field>
             <div class="helper-text">{{ 'settingsPage.securityAccess.passwordHelp' | translate }}</div>
           </div>
 
           <div class="form-field">
-            <label class="field-label">{{ 'settingsPage.securityAccess.confirmNewPassword' | translate }}</label>
+            <label class="field-label" for="confirm-password-input">{{ 'settingsPage.securityAccess.confirmNewPassword' | translate }}</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
-              <input matInput type="password" formControlName="confirmPassword" [placeholder]="'settingsPage.securityAccess.' | translate">
+              <input id="confirm-password-input" matInput type="password" formControlName="confirmPassword"
+                     [placeholder]="'settingsPage.securityAccess.passwordPlaceholder' | translate">
             </mat-form-field>
+            @if (passwordForm.errors?.['mismatch'] && passwordForm.get('confirmPassword')?.touched) {
+              <div class="helper-text text-error">{{ 'settingsPage.securityAccess.passwordMismatch' | translate }}</div>
+            }
           </div>
 
           <div class="divider"></div>
 
           <div class="actions-right">
-            <button type="submit" mat-flat-button color="primary">{{ 'settingsPage.securityAccess.updatePassword' | translate }}</button>
+            <button type="submit" mat-flat-button color="primary" [disabled]="updatingPassword">
+              {{ (updatingPassword ? 'settingsPage.securityAccess.updatingPassword' : 'settingsPage.securityAccess.updatePassword') | translate }}
+            </button>
           </div>
         </form>
       </mat-card-content>
     </mat-card>
 
-    <!-- 2FA Card -->
-    <mat-card appearance="outlined" class="tfa-card">
-      <mat-card-content class="card-content tfa-content">
-        <h2 class="card-title">{{ 'settingsPage.securityAccess.tfa' | translate }}</h2>
-
-        <div class="tfa-illustration">
-          <div class="shield-icon">
-            <mat-icon>security</mat-icon>
-          </div>
-          <div class="device-icon">
-            <mat-icon>smartphone</mat-icon>
-          </div>
+    <mat-card appearance="outlined" class="section-card">
+      <mat-card-content class="card-content">
+        <div class="card-header-row">
+          <h2 class="card-title">{{ 'settingsPage.securityAccess.tfa' | translate }}</h2>
+          @if (securityStore.status(); as status) {
+            <span class="status-pill" [attr.data-tone]="status.twoFactorEnabled ? 'ok' : 'neutral'">
+              {{ (status.twoFactorEnabled ? 'settingsPage.securityAccess.enabled' : 'settingsPage.securityAccess.disabled') | translate }}
+            </span>
+          }
         </div>
 
-        <p class="tfa-description">
-          {{ 'settingsPage.securityAccess.tfaDesc' | translate }}
-        </p>
+        @if (securityStore.twoFactorError()) {
+          <div class="inline-alert error-alert" role="alert">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ securityStore.twoFactorError() }}</span>
+          </div>
+        }
 
-        <div class="spacer"></div>
-        <div class="divider"></div>
+        @if (securityStore.backupCodes(); as codes) {
+          <div class="backup-codes-panel">
+            <div class="inline-alert warning-alert">
+              <mat-icon>vpn_key</mat-icon>
+              <span>{{ 'settingsPage.securityAccess.backupCodesHint' | translate }}</span>
+            </div>
+            <div class="backup-codes-grid">
+              @for (code of codes; track code) {
+                <code class="backup-code-chip">{{ code }}</code>
+              }
+            </div>
+            <div class="inline-actions">
+              <button mat-stroked-button type="button" color="primary" (click)="copyBackupCodes(codes)">
+                <mat-icon>content_copy</mat-icon>
+                <span>{{ 'settingsPage.securityAccess.copyBackupCodes' | translate }}</span>
+              </button>
+              <button mat-flat-button type="button" color="primary" (click)="securityStore.clearBackupCodes()">
+                {{ 'settingsPage.securityAccess.done' | translate }}
+              </button>
+            </div>
+          </div>
+        }
 
-        <button mat-stroked-button color="primary" class="full-width-btn" (click)="onEnable2FA()">{{ 'settingsPage.securityAccess.enable2fa' | translate }}</button>
+        @if (securityStore.setupData(); as setup) {
+          <div class="tfa-setup-panel">
+            <p class="tfa-description">{{ 'settingsPage.securityAccess.setup2faHint' | translate }}</p>
+
+            @if (qrImageSrc(); as qrSrc) {
+              <div class="qr-box">
+                <img [src]="qrSrc" alt="TOTP 2FA QR Code" class="qr-image" width="160" height="160">
+              </div>
+            }
+
+            <div class="secret-block">
+              <span class="field-label">{{ 'settingsPage.securityAccess.secretKey' | translate }}</span>
+              <div class="copy-row">
+                <code class="mono-value">{{ setup.secret }}</code>
+                <button mat-icon-button type="button" (click)="copyText(setup.secret)"
+                        [matTooltip]="'settingsPage.securityAccess.copySecret' | translate"
+                        [attr.aria-label]="'settingsPage.securityAccess.copySecret' | translate">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="secret-block">
+              <span class="field-label">{{ 'settingsPage.securityAccess.otpauthUri' | translate }}</span>
+              <div class="copy-row">
+                <code class="mono-value uri-value">{{ setup.otpauthUri }}</code>
+                <button mat-icon-button type="button" (click)="copyText(setup.otpauthUri)"
+                        [matTooltip]="'settingsPage.securityAccess.copyUri' | translate"
+                        [attr.aria-label]="'settingsPage.securityAccess.copyUri' | translate">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <form (ngSubmit)="onEnable2FA()" class="verify-2fa-form">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+                <mat-label>{{ 'settingsPage.securityAccess.verificationCode' | translate }}</mat-label>
+                <input matInput type="text" inputmode="numeric" maxlength="6" placeholder="000000"
+                       [(ngModel)]="totpVerifyCode" name="totpVerifyCode"
+                       [disabled]="securityStore.twoFactorLoading()" required>
+              </mat-form-field>
+
+              <div class="inline-actions">
+                <button mat-button type="button" (click)="securityStore.cancelTwoFactorSetup()"
+                        [disabled]="securityStore.twoFactorLoading()">
+                  {{ 'settingsPage.securityAccess.cancel' | translate }}
+                </button>
+                <button mat-flat-button color="primary" type="submit"
+                        [disabled]="securityStore.twoFactorLoading() || totpVerifyCode.trim().length !== 6">
+                  {{ 'settingsPage.securityAccess.verifyAndEnable' | translate }}
+                </button>
+              </div>
+            </form>
+          </div>
+        } @else if (securityStore.status()?.twoFactorEnabled) {
+          <div class="tfa-enabled-panel">
+            <p class="tfa-description">{{ 'settingsPage.securityAccess.tfaEnabledDesc' | translate }}</p>
+
+            @if (!showDisablePanel) {
+              <div class="spacer"></div>
+              <div class="divider"></div>
+              <div class="inline-actions">
+                <button mat-stroked-button color="primary" type="button" (click)="onRegenerateBackupCodes()"
+                        [disabled]="securityStore.twoFactorLoading()">
+                  {{ 'settingsPage.securityAccess.regenerateBackupCodes' | translate }}
+                </button>
+                <button mat-stroked-button color="warn" type="button" (click)="onOpenDisable2FA()"
+                        [disabled]="securityStore.twoFactorLoading()">
+                  {{ 'settingsPage.securityAccess.disable2fa' | translate }}
+                </button>
+              </div>
+            } @else {
+              <form (ngSubmit)="onConfirmDisable2FA()" class="disable-2fa-form">
+                <p class="helper-text">{{ 'settingsPage.securityAccess.disable2faHint' | translate }}</p>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+                  <mat-label>{{ 'settingsPage.securityAccess.disablePasswordLabel' | translate }}</mat-label>
+                  <input matInput type="password" [(ngModel)]="disablePassword" name="disablePassword"
+                         [disabled]="securityStore.twoFactorLoading()" required>
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+                  <mat-label>{{ 'settingsPage.securityAccess.disableCodeLabel' | translate }}</mat-label>
+                  <input matInput type="text" inputmode="numeric" maxlength="6" placeholder="000000"
+                         [(ngModel)]="disableCode" name="disableCode"
+                         [disabled]="securityStore.twoFactorLoading()" required>
+                </mat-form-field>
+                <div class="inline-actions">
+                  <button mat-button type="button" (click)="onCancelDisable2FA()"
+                          [disabled]="securityStore.twoFactorLoading()">
+                    {{ 'settingsPage.securityAccess.cancel' | translate }}
+                  </button>
+                  <button mat-flat-button color="warn" type="submit"
+                          [disabled]="securityStore.twoFactorLoading() || !disablePassword.trim() || disableCode.trim().length !== 6">
+                    {{ 'settingsPage.securityAccess.confirmDisable2fa' | translate }}
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+        } @else {
+          <div class="tfa-content">
+            <div class="tfa-illustration">
+              <div class="shield-icon">
+                <mat-icon>security</mat-icon>
+              </div>
+              <div class="device-icon">
+                <mat-icon>smartphone</mat-icon>
+              </div>
+            </div>
+
+            <p class="tfa-description">
+              {{ 'settingsPage.securityAccess.tfaDesc' | translate }}
+            </p>
+
+            <div class="spacer"></div>
+            <div class="divider"></div>
+
+            <button mat-flat-button color="primary" type="button" class="full-width-btn"
+                    (click)="onStartSetup2FA()" [disabled]="securityStore.twoFactorLoading()">
+              {{ 'settingsPage.securityAccess.enable2fa' | translate }}
+            </button>
+          </div>
+        }
       </mat-card-content>
     </mat-card>
-
   </div>
 
-  <!-- Bottom Info Cards -->
-  <div class="info-grid">
+  <mat-card appearance="outlined" class="section-card">
+    <mat-card-content class="card-content">
+      <div class="card-header-row">
+        <div>
+          <h2 class="card-title">{{ 'settingsPage.securityAccess.activeSessions' | translate }}</h2>
+          <p class="card-subtitle">{{ 'settingsPage.securityAccess.sessionsSubtitle' | translate }}</p>
+        </div>
+        <button mat-stroked-button type="button" (click)="securityStore.loadSessions()" [disabled]="securityStore.sessionsLoading()">
+          <mat-icon>refresh</mat-icon>
+          <span>{{ 'settingsPage.securityAccess.refresh' | translate }}</span>
+        </button>
+      </div>
 
-    <div class="info-card">
-      <div class="info-icon-container">
-        <mat-icon color="primary">history</mat-icon>
-      </div>
-      <div class="info-text">
-        <h3 class="info-title">{{ 'settingsPage.securityAccess.loginActivity' | translate }}</h3>
-        <p class="info-desc">{{ 'settingsPage.securityAccess.lastLoginSwiss' | translate }}</p>
-      </div>
-    </div>
+      @if (securityStore.sessionsLoading() && securityStore.sessions().length === 0) {
+        <div class="state-box" role="status">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>{{ 'settingsPage.securityAccess.sessionsLoading' | translate }}</span>
+        </div>
+      } @else if (securityStore.sessionsError()) {
+        <div class="state-box state-error" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ securityStore.sessionsError() }}</span>
+          <button mat-stroked-button type="button" (click)="securityStore.loadSessions()">
+            {{ 'settingsPage.securityAccess.retry' | translate }}
+          </button>
+        </div>
+      } @else if (securityStore.sessions().length === 0) {
+        <div class="state-box">
+          <mat-icon>devices</mat-icon>
+          <span>{{ 'settingsPage.securityAccess.sessionsEmpty' | translate }}</span>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'settingsPage.securityAccess.device' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.ipAddress' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.location' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.lastActivity' | translate }}</th>
+                <th class="col-actions">{{ 'common.actions' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (session of securityStore.sessions(); track session.sessionId) {
+                <tr>
+                  <td>
+                    <div class="device-cell">
+                      <span class="device-name">{{ session.userAgent || 'Unknown device' }}</span>
+                      @if (session.current) {
+                        <span class="status-pill" data-tone="ok">{{ 'settingsPage.securityAccess.currentSession' | translate }}</span>
+                      }
+                    </div>
+                  </td>
+                  <td><code>{{ session.ipAddress || '-' }}</code></td>
+                  <td>{{ session.location || 'Unknown' }}</td>
+                  <td>{{ session.lastActivityAt | date:'medium' }}</td>
+                  <td class="col-actions">
+                    <button mat-stroked-button color="warn" type="button"
+                            (click)="onRevokeSession(session)"
+                            [disabled]="securityStore.revokingSessionId() === session.sessionId">
+                      {{ (securityStore.revokingSessionId() === session.sessionId
+                        ? 'settingsPage.securityAccess.revoking'
+                        : 'settingsPage.securityAccess.revoke') | translate }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
 
-    <div class="info-card">
-      <div class="info-icon-container">
-        <mat-icon color="primary">devices</mat-icon>
+  <mat-card appearance="outlined" class="section-card">
+    <mat-card-content class="card-content">
+      <div class="card-header-row">
+        <div>
+          <h2 class="card-title">{{ 'settingsPage.securityAccess.loginHistoryTitle' | translate }}</h2>
+          <p class="card-subtitle">{{ 'settingsPage.securityAccess.loginHistorySubtitle' | translate }}</p>
+        </div>
+        <button mat-stroked-button type="button" (click)="securityStore.loadAuditTrails()" [disabled]="securityStore.auditLoading()">
+          <mat-icon>refresh</mat-icon>
+          <span>{{ 'settingsPage.securityAccess.refresh' | translate }}</span>
+        </button>
       </div>
-      <div class="info-text">
-        <h3 class="info-title">{{ 'settingsPage.securityAccess.activeSessions' | translate }}</h3>
-        <p class="info-desc">{{ 'settingsPage.securityAccess.2_devices_currently_connected' | translate }}</p>
-      </div>
-    </div>
 
-    <div class="info-card">
-      <div class="info-icon-container">
-        <mat-icon color="primary">verified_user</mat-icon>
-      </div>
-      <div class="info-text">
-        <h3 class="info-title">{{ 'settingsPage.securityAccess.accountStatus' | translate }}</h3>
-        <p class="info-desc">{{ 'settingsPage.securityAccess.verifiedTech' | translate }}</p>
-      </div>
-    </div>
-
-  </div>
+      @if (securityStore.auditLoading() && securityStore.auditTrails().length === 0) {
+        <div class="state-box" role="status">
+          <mat-spinner diameter="28"></mat-spinner>
+          <span>{{ 'settingsPage.securityAccess.historyLoading' | translate }}</span>
+        </div>
+      } @else if (securityStore.auditError()) {
+        <div class="state-box state-error" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ securityStore.auditError() }}</span>
+          <button mat-stroked-button type="button" (click)="securityStore.loadAuditTrails()">
+            {{ 'settingsPage.securityAccess.retry' | translate }}
+          </button>
+        </div>
+      } @else if (securityStore.auditTrails().length === 0) {
+        <div class="state-box">
+          <mat-icon>history</mat-icon>
+          <span>{{ 'settingsPage.securityAccess.historyEmpty' | translate }}</span>
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>{{ 'settingsPage.securityAccess.timestamp' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.event' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.actor' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.ipAddress' | translate }}</th>
+                <th>{{ 'settingsPage.securityAccess.details' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of securityStore.auditTrails(); track entry.id) {
+                <tr>
+                  <td>{{ entry.createdAt | date:'medium' }}</td>
+                  <td>
+                    <span class="status-pill" [attr.data-tone]="auditTone(entry.action)">
+                      {{ entry.action }}
+                    </span>
+                  </td>
+                  <td>{{ entry.actor }}</td>
+                  <td><code>{{ entry.ipAddress || '-' }}</code></td>
+                  <td>{{ entry.details || entry.newState || '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
 
 </div>

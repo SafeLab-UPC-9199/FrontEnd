@@ -1,8 +1,8 @@
 import { inject, Injectable, signal, DestroyRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { catchError, finalize } from 'rxjs/operators';
-import { of, timeout } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+import { timeout } from 'rxjs';
 import { AuthenticatedUser } from '../domain/model/authenticated-user.entity';
 import { AuthenticationPort } from '../domain/ports/authentication.port';
 
@@ -18,48 +18,45 @@ export class AuthStore {
   private readonly isAuthenticatedSignal = signal<boolean>(false);
   private readonly loadingSignal = signal<boolean>(false);
   private readonly errorSignal = signal<string | null>(null);
+  private readonly twoFactorRequiredSignal = signal<boolean>(false);
 
   readonly currentUser = this.currentUserSignal.asReadonly();
   readonly isAuthenticated = this.isAuthenticatedSignal.asReadonly();
   readonly loading = this.loadingSignal.asReadonly();
   readonly error = this.errorSignal.asReadonly();
+  readonly twoFactorRequired = this.twoFactorRequiredSignal.asReadonly();
 
   constructor() {
     this.checkStoredSession();
   }
 
-  signIn(email: string, password: string): void {
+  signIn(email: string, password: string, totpCode?: string, backupCode?: string): void {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
 
-    this.authPort.signIn(email, password).pipe(
+    this.authPort.signIn(email, password, totpCode, backupCode).pipe(
       timeout(10000),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
       next: (user) => {
-        localStorage.setItem('token', user.token);
-        localStorage.setItem('user', JSON.stringify(user));
-        this.currentUserSignal.set(user);
-        this.isAuthenticatedSignal.set(true);
+        if (user.twoFactorRequired && !user.token) {
+          this.twoFactorRequiredSignal.set(true);
+          return;
+        }
+        this.twoFactorRequiredSignal.set(false);
+        this.persistUser(user);
         this.router.navigate(['/']);
       },
       error: (err) => {
-        console.error('Sign-in failed:', err);
-        let errorMsg = 'Invalid credentials. Please try again.';
-        if (err.name === 'TimeoutError') {
-          errorMsg = 'Connection timed out. Please try again.';
-        } else if (err.status === 400 || err.status === 401) {
-          errorMsg = 'Incorrect email/username or password.';
-        } else if (err.status === 403 && err.error?.message === 'ACCOUNT_NOT_CONFIRMED') {
-          errorMsg = 'Your account is not confirmed yet. Redirecting to verification...';
-          this.router.navigate(['/confirm-account'], { queryParams: { email } });
-        } else if (err.status === 0) {
-          errorMsg = 'Cannot connect to the authorization server.';
-        }
-        this.errorSignal.set(errorMsg);
+        this.errorSignal.set(this.mapSignInError(err, email));
       }
     });
+  }
+
+  resetTwoFactor(): void {
+    this.twoFactorRequiredSignal.set(false);
+    this.errorSignal.set(null);
   }
 
   signUp(email: string, password: string, fullName: string): void {
@@ -75,7 +72,6 @@ export class AuthStore {
         this.router.navigate(['/confirm-account'], { queryParams: { email } });
       },
       error: (err) => {
-        console.error('Sign-up failed:', err);
         let errorMsg = 'Failed to register account. Please try again.';
         if (err.name === 'TimeoutError') {
           errorMsg = 'Connection timed out. Please try again.';
@@ -107,13 +103,8 @@ export class AuthStore {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
-      next: () => {
-        onSuccess();
-      },
-      error: (err) => {
-        console.error('Failed to clean test users:', err);
-        this.errorSignal.set('Failed to clear test users. Please try again.');
-      }
+      next: () => onSuccess(),
+      error: () => this.errorSignal.set('Failed to clear test users. Please try again.')
     });
   }
 
@@ -126,11 +117,8 @@ export class AuthStore {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
-      next: () => {
-        onSuccess();
-      },
+      next: () => onSuccess(),
       error: (err) => {
-        console.error('Confirmation failed:', err);
         let errorMsg = 'Invalid verification code. Please try again.';
         if (err.name === 'TimeoutError') {
           errorMsg = 'Connection timed out. Please try again.';
@@ -153,11 +141,8 @@ export class AuthStore {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
-      next: () => {
-        onSuccess();
-      },
+      next: () => onSuccess(),
       error: (err) => {
-        console.error('Resending verification code failed:', err);
         let errorMsg = 'Failed to resend verification code. Please try again.';
         if (err.name === 'TimeoutError') {
           errorMsg = 'Connection timed out. Please try again.';
@@ -174,6 +159,8 @@ export class AuthStore {
     localStorage.removeItem('user');
     this.currentUserSignal.set(null);
     this.isAuthenticatedSignal.set(false);
+    this.twoFactorRequiredSignal.set(false);
+    this.errorSignal.set(null);
     this.router.navigate(['/login']);
   }
 
@@ -183,12 +170,22 @@ export class AuthStore {
 
     if (token && userStr) {
       try {
-        const userObj = JSON.parse(userStr);
-        // Map to instance of AuthenticatedUser
-        const user = new AuthenticatedUser(userObj.id, userObj.email, userObj.fullName, userObj.token);
+        const u = JSON.parse(userStr);
+        const user = new AuthenticatedUser(
+          u.id,
+          u.email,
+          u.fullName,
+          u.token || token,
+          Array.isArray(u.roles) ? u.roles : [],
+          u.workspaceId,
+          Boolean(u.atRisk),
+          Boolean(u.passwordExpired),
+          u.securityStatus ?? 'OK',
+          false
+        );
         this.currentUserSignal.set(user);
         this.isAuthenticatedSignal.set(true);
-      } catch (e) {
+      } catch {
         this.signOut();
       }
     }
@@ -201,9 +198,73 @@ export class AuthStore {
   updateCurrentUserDetails(email: string, fullName: string): void {
     const user = this.currentUserSignal();
     if (user) {
-      const updatedUser = new AuthenticatedUser(user.id, email, fullName, user.token);
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      this.currentUserSignal.set(updatedUser);
+      this.persistUser(new AuthenticatedUser(
+        user.id,
+        email,
+        fullName,
+        user.token,
+        user.roles,
+        user.workspaceId,
+        user.atRisk,
+        user.passwordExpired,
+        user.securityStatus
+      ));
     }
+  }
+
+  updateSecurityFlags(atRisk: boolean, passwordExpired: boolean, securityStatus: string): void {
+    const user = this.currentUserSignal();
+    if (user) {
+      this.persistUser(new AuthenticatedUser(
+        user.id,
+        user.email,
+        user.fullName,
+        user.token,
+        user.roles,
+        user.workspaceId,
+        atRisk,
+        passwordExpired,
+        securityStatus
+      ));
+    }
+  }
+
+  private persistUser(user: AuthenticatedUser): void {
+    localStorage.setItem('token', user.token);
+    localStorage.setItem('user', JSON.stringify(user));
+    this.currentUserSignal.set(user);
+    this.isAuthenticatedSignal.set(true);
+  }
+
+  private mapSignInError(err: any, email: string): string {
+    if (err.name === 'TimeoutError') {
+      return 'Connection timed out. Please try again.';
+    }
+    if (err.status === 423) {
+      const until = err.error?.lockedUntil ? new Date(err.error.lockedUntil).toLocaleTimeString() : '';
+      if (err.error?.message) {
+        return until ? `${err.error.message} (${until})` : err.error.message;
+      }
+      return until
+        ? `Account temporarily locked due to failed attempts. Try again after ${until}.`
+        : 'Account temporarily locked due to failed attempts. Please wait and try again.';
+    }
+    if (err.status === 429) {
+      return err.error?.message || 'Too many sign-in attempts. Please wait a moment and try again.';
+    }
+    if (err.status === 400 || err.status === 401) {
+      if (this.twoFactorRequiredSignal()) {
+        return err.error?.message || 'Invalid verification or backup code.';
+      }
+      return 'Incorrect email/username or password.';
+    }
+    if (err.status === 403 && err.error?.message === 'ACCOUNT_NOT_CONFIRMED') {
+      this.router.navigate(['/confirm-account'], { queryParams: { email } });
+      return 'Your account is not confirmed yet. Redirecting to verification...';
+    }
+    if (err.status === 0) {
+      return 'Cannot connect to the authorization server.';
+    }
+    return err.error?.message || 'Invalid credentials. Please try again.';
   }
 }

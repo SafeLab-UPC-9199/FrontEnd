@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, HostListener, ViewChild } from '@angular/core';
+import { Component, computed, inject, OnInit, OnDestroy, HostListener, ViewChild } from '@angular/core';
 import { Sidebar } from './sidebar/sidebar';
 import { Topbar } from './topbar/topbar';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { filter } from 'rxjs/operators';
 import { CommonModule } from '@angular/common';
 import { SystemStatusService } from '../../application/system-status.service';
+import { AuthStore } from '../../../iam/application/auth.store';
 import { TranslatePipe } from '@ngx-translate/core';
 
 const MOBILE_BREAKPOINT = 768;
@@ -33,7 +34,12 @@ export class Layout implements OnInit, OnDestroy {
   protected sidenavOpened = true;
 
   private readonly systemStatusService = inject(SystemStatusService);
+  private readonly authStore = inject(AuthStore);
   protected readonly systemStatus = this.systemStatusService.systemStatus;
+  protected readonly showAtRiskBanner = computed(() => {
+    const user = this.authStore.currentUser();
+    return Boolean(user?.atRisk || user?.passwordExpired);
+  });
 
   private readonly router = inject(Router);
 
@@ -44,7 +50,6 @@ export class Layout implements OnInit, OnDestroy {
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         this.checkSidebar(this.router.url);
-        // Auto-close sidebar on navigation in mobile
         if (this.isMobile) {
           this.sidenavOpened = false;
         }
@@ -75,10 +80,8 @@ export class Layout implements OnInit, OnDestroy {
     this.isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
 
     if (wasMobile && !this.isMobile) {
-      // Switched from mobile to desktop: always show sidebar
       this.sidenavOpened = true;
     } else if (!wasMobile && this.isMobile) {
-      // Switched from desktop to mobile: hide sidebar
       this.sidenavOpened = false;
     }
   }

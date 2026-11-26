@@ -1,14 +1,20 @@
 export interface SignInRequest {
   email: string;
   password: string;
+  totpCode?: string;
+  backupCode?: string;
 }
 
 export interface SignInResponse {
   id: number;
-  /** Backend serializes the account email in `username` (AuthenticatedUserResource). */
   username: string;
   token: string;
   roles: string[];
+  workspaceId?: number;
+  twoFactorRequired?: boolean;
+  atRisk?: boolean;
+  passwordExpired?: boolean;
+  securityStatus?: string;
 }
 
 export interface SignUpRequest {
