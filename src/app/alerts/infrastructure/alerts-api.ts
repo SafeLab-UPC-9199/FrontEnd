@@ -80,9 +80,9 @@ export class AlertsApi extends BaseApi {
     });
   }
 
-  escalateIncident(id: number, escalationRole: string = 'SUPERVISOR'): Observable<any> {
+  escalateIncident(id: number, nextRole: string = 'SUPERVISOR'): Observable<any> {
     return this.http.post(`${this.incidentsUrl}/${id}/escalate`, {
-      escalationRole
+      nextRole
     });
   }
 

@@ -41,7 +41,7 @@
     },
     "panel": {
       "activeAlerts": "Active Alerts",
-      "activeAlertsSubtitle": "Sorted by severity — most critical first",
+      "activeAlertsSubtitle": "Sorted by severity - most critical first",
       "viewAll": "View all",
       "equipmentStatus": "Equipment Status",
       "equipmentStatusSubtitle": "Current temperature readings",
@@ -89,9 +89,19 @@
       "resolvedToday": "Resolved Today",
       "CRITICAL": "Critical Alerts",
       "WARNING": "Warning Alerts",
+      "INFO": "Informational Alerts",
       "RESOLVED TODAY": "Resolved Today",
       "alerts": "alerts"
     },
+    "statuses": {
+      "open": "Open",
+      "acknowledged": "Acknowledged",
+      "inProgress": "In Progress",
+      "escalated": "Escalated",
+      "closed": "Closed"
+    },
+    "mainLaboratory": "Main Laboratory",
+    "resolvedJustNow": "Resolved · Just now",
     "total": "{{count}} alerts total",
     "button": {
       "investigate": "Investigate"
@@ -212,7 +222,7 @@
     "notes": {
       "general": "General shift notes",
       "generalHint": "Summary of general operations and non-critical observations.",
-      "handover": "Handover note — for the next shift",
+      "handover": "Handover note - for the next shift",
       "handoverSubtitle": "Critical information for the incoming operator.",
       "handoverNotice": "This note will be visible to Jean Arizabal (next shift, 2:00 PM - 10:00 PM) upon login.",
       "placeholder": "Enter notes here...",
@@ -333,7 +343,8 @@
         "lastLogin": "Last Login",
         "status": "Status"
       },
-      "changePermissions": "Change user permissions"
+      "changePermissions": "Change user permissions",
+      "changePermissionsFor": "Change permissions for {{name}}"
     }
   },
   "routes": {
@@ -376,6 +387,10 @@
     "reports": {
       "title": "Reports",
       "subtitle": "Generate and view system reports"
+    },
+    "resolveIncident": {
+      "title": "Resolve Incident",
+      "subtitle": "Log resolution details for the active incident"
     },
     "settings": {
       "sensor": {
@@ -454,6 +469,7 @@
       "passwordLabel": "Password",
       "confirmPasswordLabel": "Confirm Password",
       "passwordMismatch": "Passwords do not match.",
+      "toggleConfirmPassword": "Toggle confirm password visibility",
       "signUpButton": "Create Account",
       "signingUp": "Creating account...",
       "alreadyHaveAccount": "Already have an account?",
@@ -491,7 +507,7 @@
       "thresholdLabel": "Threshold:",
       "exceededByLabel": "Exceeded by:",
       "durationLabel": "Duration:",
-      "chartHeader": "Realtime Chart — Last 2 Hours",
+      "chartHeader": "Realtime Chart - Last 2 Hours",
       "normalRange": "Normal range",
       "thresholdExceeded": "Threshold exceeded",
       "limitLabel": "Limit:",
@@ -517,7 +533,7 @@
       "resolveHelpText": "Resolving requires a note describing the corrective action taken.",
       "incidentTimeline": "Incident Timeline",
       "limitBreachDetected": "Limit breach detected",
-      "readingFirstBreach": "Reading: {{value}} — first breach registered",
+      "readingFirstBreach": "Reading: {{value}} - first breach registered",
       "alertDispatched": "Alert dispatched",
       "notificationDuty": "Notification sent to lab coordinator on duty",
       "automationTriggered": "Automation triggered",
@@ -526,7 +542,16 @@
       "awaitingState": "Awaiting resolution",
       "noteSaved": "Corrective action note saved.",
       "remainsActive": "Incident remains active.",
-      "loading": "Loading incident details..."
+      "loading": "Loading incident details...",
+      "acknowledgeAlert": "Acknowledge Alert",
+      "attendIncident": "Attend Incident (In Progress)",
+      "closeIncident": "Close Incident",
+      "maxLabel": "Max",
+      "minLabel": "Min",
+      "fallbackEquipment": "Refrigerator B2",
+      "fallbackTitle": "Temperature Threshold Exceeded",
+      "actionFailed": "Failed to update alert status. Please try again.",
+      "noLinkedIncident": "No linked incident record found for this alert to escalate."
     },
     "resolve": {
       "breadcrumbIncidents": "Incidents",
@@ -570,6 +595,15 @@
     "escalate": {
       "escalation_reason": "Escalation reason",
       "select_reason": "Select reason...",
+      "target_role": "Target supervisory role",
+      "roles": {
+        "SUPERVISOR": "Lab Supervisor",
+        "SAFETY_MANAGER": "Safety Manager",
+        "COORDINATOR": "Safety Coordinator",
+        "DIRECTOR_OF_QUALITY": "Director of Quality"
+      },
+      "email_channel": "Email",
+      "in_app_channel": "In-app notification",
       "message_to_supervisor": "Message to supervisor",
       "add_context_for_the": "Add context for the supervisor...",
       "notify_via": "Notify via",
@@ -713,7 +747,7 @@
       "changePhoto": "Change photo",
       "accountStatus": "Account Status",
       "systemState": "System State",
-      "activeVerified": "Active — Verified",
+      "activeVerified": "Active - Verified",
       "accessTier": "Access Tier",
       "labCoordinator": "Lab Coordinator (Tier 1)",
       "requestRoleChange": "Request role change",
@@ -785,9 +819,9 @@
       "done": "Done",
       "regenerateBackupCodes": "Regenerate Backup Codes",
       "disable2fa": "Disable 2FA",
-      "disable2faHint": "Enter your current password and 6-digit authenticator code to disable 2FA.",
+      "disable2faHint": "Enter your current password or a 6-digit authenticator / 8-character backup code to disable 2FA.",
       "disablePasswordLabel": "Current Password",
-      "disableCodeLabel": "6-digit Authenticator Code",
+      "disableCodeLabel": "Authenticator (6 digits) or Backup Code (8 chars)",
       "confirmDisable2fa": "Confirm Disable",
       "twoFactorEnabledMsg": "Two-factor authentication enabled.",
       "twoFactorDisabledMsg": "Two-factor authentication disabled.",
@@ -804,6 +838,18 @@
       "revoke": "Revoke",
       "revoking": "Revoking...",
       "sessionRevokedMsg": "Session revoked.",
+      "unknownDevice": "Unknown device",
+      "unknownLocation": "Unknown",
+      "qrAlt": "TOTP 2FA QR Code",
+      "revokeSessionLabel": "Revoke session for {{device}}",
+      "statusLoadError": "Unable to load account security status.",
+      "sessionsLoadError": "Unable to load active sessions.",
+      "historyLoadError": "Unable to load security history.",
+      "setup2faError": "Failed to initiate 2FA setup.",
+      "invalidVerificationCode": "Invalid verification code.",
+      "disable2faError": "Unable to disable 2FA.",
+      "regenerateBackupCodesError": "Unable to regenerate backup codes.",
+      "revokeSessionError": "Failed to revoke session.",
       "accountStatus": "Account Status",
       "loginHistoryTitle": "Login & Security History",
       "loginHistorySubtitle": "Audit trail of sign-in attempts, 2FA events, and session revocations.",
@@ -872,6 +918,10 @@
       "current": "Current",
       "action": "Action",
       "updateLimits": "Update limits",
+      "editEquipmentLabel": "Edit {{name}}",
+      "minThresholdFor": "Min threshold for {{name}}",
+      "maxThresholdFor": "Max threshold for {{name}}",
+      "warningAtFor": "Warning threshold for {{name}}",
       "1000_pm": "10:00 PM",
       "0600_am": "06:00 AM"
     },
@@ -976,7 +1026,7 @@
     "emergencyProtocol": "Emergency Protocol",
     "addObservation": "Add Observation",
     "tempLabel": "Temp",
-    "activeIncidentLabel": "Active incident —",
+    "activeIncidentLabel": "Active incident -",
     "estBreach": "Est. breach in",
     "atCurrentRate": "At current rate of escalation...",
     "viewDetails": "View Details",
@@ -998,7 +1048,7 @@
     "statusRunning": "Running",
     "statusStandby": "Standby",
     "noRules": "No active automation rules for this laboratory.",
-    "thresholdExceededInfo": "Threshold: {{threshold}}{{unit}} — exceeded by {{diff}}{{unit}}",
+    "thresholdExceededInfo": "Threshold: {{threshold}}{{unit}} - exceeded by {{diff}}{{unit}}",
     "tabs": {
       "systems": "Systems",
       "notifications": "Notifications",

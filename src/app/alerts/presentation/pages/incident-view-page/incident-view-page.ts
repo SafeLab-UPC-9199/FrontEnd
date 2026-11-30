@@ -8,13 +8,15 @@ import { AlertsStore } from '../../../application/alerts.store';
 import { AlertsApi } from '../../../infrastructure/alerts-api';
 import { TemperatureReadingApi } from '../../../../telemetry/infrastructure/temperature-reading-api';
 import { TemperatureReading } from '../../../../telemetry/domain/model/temperature-reading.entity';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-incident-view-page',
   standalone: true,
-  imports: [MatIconModule, RouterLink, MatDialogModule, CommonModule, TranslatePipe, MatProgressSpinner],
+  imports: [MatIconModule, RouterLink, MatDialogModule, CommonModule, TranslatePipe, MatProgressSpinner, MatSnackBarModule],
   templateUrl: './incident-view-page.html',
   styleUrls: ['./incident-view-page.css'],
 })
@@ -24,8 +26,13 @@ export class IncidentViewPage {
   private readonly alertsStore = inject(AlertsStore);
   private readonly alertsApi = inject(AlertsApi);
   private readonly telemetryApi = inject(TemperatureReadingApi);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly translate = inject(TranslateService);
 
   readonly alertId = signal<number | null>(null);
+  readonly incidentId = signal<number | null>(null);
+  readonly actionError = signal<string | null>(null);
+  readonly alertsError = this.alertsStore.error;
   readonly historicalReadings = signal<TemperatureReading[]>([]);
   readonly readingsLoading = signal<boolean>(false);
 
@@ -354,6 +361,8 @@ export class IncidentViewPage {
       if (id) {
         this.alertId.set(Number(id));
       }
+      const incId = Number(params['incidentId']);
+      this.incidentId.set(Number.isFinite(incId) && incId > 0 ? incId : null);
     });
 
     effect(() => {
@@ -384,44 +393,72 @@ export class IncidentViewPage {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      const id = this.alertId();
-      if (result && id) {
-        const role = result.reason || 'SUPERVISOR';
-        this.alertsApi.escalateIncident(id, role).subscribe({
-          next: () => this.alertsStore.loadAlerts(),
-          error: () => this.alertsStore.loadAlerts()
-        });
+      if (!result) return;
+      const incId = this.incidentId();
+      if (!incId) {
+        this.showError(null, 'incident.details.noLinkedIncident');
+        return;
       }
+      const nextRole = result.nextRole || 'SUPERVISOR';
+      this.actionError.set(null);
+      this.alertsApi.escalateIncident(incId, nextRole).subscribe({
+        next: () => this.alertsStore.loadAlerts(),
+        error: (err) => this.showError(err, 'incident.details.actionFailed')
+      });
     });
   }
 
   onAcknowledge(): void {
     const id = this.alertId();
     if (!id) return;
-    this.alertsStore.acknowledgeAlert(id);
-    this.alertsApi.acknowledgeIncident(id).subscribe({
-      next: () => this.alertsStore.loadAlerts(),
-      error: () => this.alertsStore.loadAlerts()
-    });
+    this.runAlertAction(
+      this.alertsApi.acknowledgeAlert(id),
+      (incId) => this.alertsApi.acknowledgeIncident(incId)
+    );
   }
 
   onAttend(): void {
     const id = this.alertId();
     if (!id) return;
-    this.alertsStore.attendAlert(id);
-    this.alertsApi.attendIncident(id).subscribe({
-      next: () => this.alertsStore.loadAlerts(),
-      error: () => this.alertsStore.loadAlerts()
-    });
+    this.runAlertAction(
+      this.alertsApi.attendAlert(id),
+      (incId) => this.alertsApi.attendIncident(incId)
+    );
   }
 
   onClose(): void {
     const id = this.alertId();
     if (!id) return;
-    this.alertsStore.closeAlert(id);
-    this.alertsApi.closeIncident(id).subscribe({
-      next: () => this.alertsStore.loadAlerts(),
-      error: () => this.alertsStore.loadAlerts()
+    this.runAlertAction(
+      this.alertsApi.closeAlert(id),
+      (incId) => this.alertsApi.closeIncident(incId)
+    );
+  }
+
+  private runAlertAction(alertObs$: Observable<unknown>, incidentObsFn: (incId: number) => Observable<unknown>): void {
+    this.actionError.set(null);
+    alertObs$.subscribe({
+      next: () => {
+        const incId = this.incidentId();
+        if (!incId) {
+          this.alertsStore.loadAlerts();
+          return;
+        }
+        incidentObsFn(incId).subscribe({
+          next: () => this.alertsStore.loadAlerts(),
+          error: (err) => {
+            this.alertsStore.loadAlerts();
+            this.showError(err, 'incident.details.actionFailed');
+          }
+        });
+      },
+      error: (err) => this.showError(err, 'incident.details.actionFailed')
     });
+  }
+
+  private showError(err: any, fallbackKey: string): void {
+    const msg = err?.error?.message || (typeof err?.error === 'string' ? err.error : null) || this.translate.instant(fallbackKey);
+    this.actionError.set(msg);
+    this.snackBar.open(msg, this.translate.instant('common.close'), { duration: 4000 });
   }
 }

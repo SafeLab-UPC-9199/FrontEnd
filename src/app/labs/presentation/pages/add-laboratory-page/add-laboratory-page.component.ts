@@ -120,10 +120,8 @@ export class AddLaboratoryPageComponent implements OnInit {
 
     effect(() => {
       if (this.laboratoryStore.creationSuccess()) {
-        if (this.isEditMode) {
-          this.laboratoryStore.resetCreationState();
-          this.router.navigate(['/laboratories', this.laboratoryId]);
-        }
+        this.laboratoryStore.resetCreationState();
+        this.router.navigate(this.isEditMode ? ['/laboratories', this.laboratoryId] : ['/laboratories']);
       }
     });
   }

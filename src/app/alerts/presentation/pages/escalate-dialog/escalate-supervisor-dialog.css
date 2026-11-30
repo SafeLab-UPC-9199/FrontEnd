@@ -84,10 +84,14 @@
   color: #374151;
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%236b7280' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 10px center;
   appearance: none;
-  outline: none;
   cursor: pointer;
   transition: border-color 0.15s;
   font-family: inherit;
+}
+
+.custom-select:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
 }
 
 .custom-select:focus {
@@ -105,10 +109,14 @@
   color: #374151;
   font-family: inherit;
   resize: vertical;
-  outline: none;
   transition: border-color 0.15s;
   box-sizing: border-box;
   background: #fff;
+}
+
+.custom-textarea:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
 }
 
 .custom-textarea:focus {

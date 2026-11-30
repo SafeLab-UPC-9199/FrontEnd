@@ -29,7 +29,7 @@
       </div>
 
       <div class="dropdown-wrapper">
-        <select class="dropdown" [value]="selectedSeverity()" (change)="selectedSeverity.set($any($event.target).value)">
+        <select class="dropdown" [value]="selectedSeverity()" [attr.aria-label]="'alerts.filters.severity' | translate" (change)="selectedSeverity.set($any($event.target).value)">
           <option value="All">{{ 'alerts.filters.severity' | translate }}: {{ 'laboratories.status.all' | translate }}</option>
           <option value="CRITICAL">{{ 'dashboard.severity.critical' | translate }}</option>
           <option value="WARNING">{{ 'dashboard.severity.warning' | translate }}</option>
@@ -38,7 +38,7 @@
       </div>
 
       <div class="dropdown-wrapper">
-        <select class="dropdown" [value]="selectedLab()" (change)="selectedLab.set($any($event.target).value)">
+        <select class="dropdown" [value]="selectedLab()" [attr.aria-label]="'alerts.filters.laboratory' | translate" (change)="selectedLab.set($any($event.target).value)">
           <option value="All">{{ 'alerts.filters.laboratory' | translate }}: {{ 'laboratories.status.all' | translate }}</option>
           @for (labName of uniqueLabs(); track labName) {
             @if (labName !== 'All') {
@@ -49,15 +49,15 @@
       </div>
 
       <div class="dropdown-wrapper">
-        <select class="dropdown" [value]="selectedStatus()" (change)="selectedStatus.set($any($event.target).value)">
+        <select class="dropdown" [value]="selectedStatus()" [attr.aria-label]="'alerts.filters.status' | translate" (change)="selectedStatus.set($any($event.target).value)">
           <option value="All">{{ 'alerts.filters.status' | translate }}: {{ 'laboratories.status.all' | translate }}</option>
           <option value="ACTIVE">{{ 'common.status.active' | translate }}</option>
-          <option value="OPEN">Open</option>
-          <option value="ACKNOWLEDGED">Acknowledged</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="ESCALATED">Escalated</option>
+          <option value="OPEN">{{ 'alerts.statuses.open' | translate }}</option>
+          <option value="ACKNOWLEDGED">{{ 'alerts.statuses.acknowledged' | translate }}</option>
+          <option value="IN_PROGRESS">{{ 'alerts.statuses.inProgress' | translate }}</option>
+          <option value="ESCALATED">{{ 'alerts.statuses.escalated' | translate }}</option>
           <option value="RESOLVED">{{ 'common.status.resolved' | translate }}</option>
-          <option value="CLOSED">Closed</option>
+          <option value="CLOSED">{{ 'alerts.statuses.closed' | translate }}</option>
         </select>
       </div>
     </div>
@@ -65,6 +65,13 @@
       <span class="total-text">{{ 'alerts.total' | translate:{count: filteredAlerts().length} }}</span>
     </div>
   </section>
+
+  @if (error()) {
+    <div role="alert" style="color: #b91c1c; background-color: #fef2f2; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+    </div>
+  }
 
   <section class="alerts-list">
     @for (group of alertGroups(); track group.severity) {

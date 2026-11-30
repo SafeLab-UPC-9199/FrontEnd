@@ -27,14 +27,17 @@ export const routes: Routes = [
   {
     path: 'login',
     component: LoginPageComponent,
+    data: { title: 'iam.login.signIn' }
   },
   {
     path: 'register',
     component: RegisterPageComponent,
+    data: { title: 'iam.register.title' }
   },
   {
     path: 'confirm-account',
     component: ConfirmAccountPageComponent,
+    data: { title: 'iam.confirmAccount.title' }
   },
   {
     path: '',

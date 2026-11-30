@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
 import { AuthStore } from './auth.store';
 import { AuthenticatedUser } from '../domain/model/authenticated-user.entity';
 import { AuthenticationPort } from '../domain/ports/authentication.port';
+import { authInterceptor } from '../infrastructure/authentication.interceptor';
 
 describe('AuthStore', () => {
   let portSpy: jasmine.SpyObj<AuthenticationPort>;
@@ -23,6 +26,8 @@ describe('AuthStore', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
         { provide: AuthenticationPort, useValue: portSpy },
         AuthStore
       ]
@@ -96,5 +101,49 @@ describe('AuthStore', () => {
     expect(store.isAuthenticated()).toBeTrue();
     expect(store.currentUser()?.roles).toEqual(['ROLE_USER']);
     expect(store.currentUser()?.atRisk).toBeTrue();
+  });
+
+  it('maps HTTP 409 on signUp to duplicate account message', () => {
+    const store = TestBed.inject(AuthStore);
+    portSpy.signUp.and.returnValue(
+      throwError(() => ({ status: 409, error: { message: 'Email already registered' } }))
+    );
+
+    store.signUp('dup@lab.org', 'secret123', 'Dup User');
+    expect(store.error()).toBe('Email already registered');
+  });
+
+  it('redirects to confirm-account on HTTP 401 when unconfirmed email is returned', () => {
+    const store = TestBed.inject(AuthStore);
+    portSpy.signIn.and.returnValue(
+      throwError(() => ({ status: 401, error: { message: 'Unconfirmed account', email: 'new@lab.org' } }))
+    );
+
+    store.signIn('new@lab.org', 'secret123');
+    expect(router.navigate).toHaveBeenCalledWith(['/confirm-account'], { queryParams: { email: 'new@lab.org' } });
+  });
+
+  it('clears AuthStore signals and localStorage via interceptor on HTTP 401', () => {
+    localStorage.setItem('token', 'saved-jwt');
+    localStorage.setItem('user', JSON.stringify({
+      id: 3,
+      email: 'tech@lab.org',
+      fullName: 'Tech',
+      token: 'saved-jwt',
+      roles: ['ROLE_USER']
+    }));
+
+    const store = TestBed.inject(AuthStore);
+    const http = TestBed.inject(HttpClient);
+    const httpMock = TestBed.inject(HttpTestingController);
+
+    expect(store.isAuthenticated()).toBeTrue();
+    http.get('/api/v1/security/status').subscribe({ error: () => {} });
+    httpMock.expectOne('/api/v1/security/status').flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(store.isAuthenticated()).toBeFalse();
+    expect(store.currentUser()).toBeNull();
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { sessionExpired: 'true' } });
   });
 });

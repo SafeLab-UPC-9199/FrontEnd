@@ -8,16 +8,17 @@
       </span>
     </div>
 
-    <div class="table-container">
+    <div class="table-container" tabindex="0" role="region" aria-labelledby="active-users-caption">
       <table class="users-table">
+        <caption id="active-users-caption" class="visually-hidden">{{ 'automation.activeUsers.title' | translate }}</caption>
         <thead>
           <tr>
-            <th>{{ 'automation.activeUsers.columns.user' | translate }}</th>
-            <th>{{ 'automation.activeUsers.columns.role' | translate }}</th>
-            <th>{{ 'automation.activeUsers.columns.labsAccess' | translate }}</th>
-            <th>{{ 'automation.activeUsers.columns.lastLogin' | translate }}</th>
-            <th>{{ 'automation.activeUsers.columns.status' | translate }}</th>
-            <th>{{ 'common.actions' | translate }}</th>
+            <th scope="col">{{ 'automation.activeUsers.columns.user' | translate }}</th>
+            <th scope="col">{{ 'automation.activeUsers.columns.role' | translate }}</th>
+            <th scope="col">{{ 'automation.activeUsers.columns.labsAccess' | translate }}</th>
+            <th scope="col">{{ 'automation.activeUsers.columns.lastLogin' | translate }}</th>
+            <th scope="col">{{ 'automation.activeUsers.columns.status' | translate }}</th>
+            <th scope="col">{{ 'common.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -50,7 +51,8 @@
                 </div>
               </td>
               <td>
-                <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'automation.activeUsers.changePermissions' | translate">
+                <button mat-icon-button [matMenuTriggerFor]="menu"
+                        [attr.aria-label]="'automation.activeUsers.changePermissionsFor' | translate:{ name: user.fullName }">
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">

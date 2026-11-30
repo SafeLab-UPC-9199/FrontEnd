@@ -1,7 +1,7 @@
 <div class="lab-header">
   <div class="lab-header-left">
     <div class="lab-title-row">
-      <h1 class="lab-name">{{ lab().name }} — {{ lab().type }}</h1>
+      <h1 class="lab-name">{{ lab().name }} - {{ lab().type }}</h1>
       <app-status-badge
         [severity]="lab().isCritical() ? 'critical' : lab().isWarning() ? 'warning' : 'normal'"
         [label]="lab().overallStatus"

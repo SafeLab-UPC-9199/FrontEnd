@@ -17,8 +17,8 @@
 
       <!-- Error Message -->
       @if (authStore.error()) {
-        <div class="login-error-message" style="color: #ef4444; background-color: #fef2f2; border: 1px solid #fee2e2; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #ef4444;">error_outline</mat-icon>
+        <div class="login-error-message" role="alert" style="color: #b91c1c; background-color: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #b91c1c;">error_outline</mat-icon>
           <span>{{ authStore.error() }}</span>
         </div>
       }
@@ -30,7 +30,9 @@
           <mat-label>{{ 'iam.register.fullNameLabel' | translate }}</mat-label>
           <mat-icon matPrefix>person_outline</mat-icon>
           <input matInput type="text" [placeholder]="'iam.register.fullNamePlaceholder' | translate"
-                 [(ngModel)]="fullName" name="fullName" id="register-fullname"
+                 [(ngModel)]="fullName" #fullNameCtrl="ngModel" name="fullName"
+                 autocomplete="name" enterkeyhint="next" id="register-fullname"
+                 [attr.aria-invalid]="fullNameCtrl.invalid && (fullNameCtrl.touched || fullNameCtrl.dirty) ? 'true' : 'false'"
                  [disabled]="authStore.loading()" required />
         </mat-form-field>
 
@@ -39,7 +41,9 @@
           <mat-label>{{ 'iam.register.emailLabel' | translate }}</mat-label>
           <mat-icon matPrefix>mail_outline</mat-icon>
           <input matInput type="email" [placeholder]="'iam.register.emailPlaceholder' | translate"
-                 [(ngModel)]="email" name="email" autocomplete="email" id="register-email"
+                 [(ngModel)]="email" #emailCtrl="ngModel" name="email"
+                 autocomplete="username" spellcheck="false" enterkeyhint="next" id="register-email"
+                 [attr.aria-invalid]="emailCtrl.invalid && (emailCtrl.touched || emailCtrl.dirty) ? 'true' : 'false'"
                  [disabled]="authStore.loading()" required />
         </mat-form-field>
 
@@ -48,10 +52,14 @@
           <mat-label>{{ 'iam.register.passwordLabel' | translate }}</mat-label>
           <mat-icon matPrefix>lock_outline</mat-icon>
           <input matInput [type]="showPassword ? 'text' : 'password'"
-                 placeholder="••••••••••" [(ngModel)]="password" name="password"
-                 id="register-password" [disabled]="authStore.loading()" required />
+                 placeholder="••••••••••" [(ngModel)]="password" #pwdCtrl="ngModel" name="password"
+                 autocomplete="new-password" enterkeyhint="next" id="register-password"
+                 [attr.aria-invalid]="pwdCtrl.invalid && (pwdCtrl.touched || pwdCtrl.dirty) ? 'true' : 'false'"
+                 [disabled]="authStore.loading()" required />
           <button mat-icon-button matSuffix type="button"
                   (click)="togglePasswordVisibility()" id="toggle-password"
+                  [attr.aria-pressed]="showPassword"
+                  [attr.aria-label]="'iam.login.togglePassword' | translate"
                   [disabled]="authStore.loading()">
             <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
@@ -62,10 +70,15 @@
           <mat-label>{{ 'iam.register.confirmPasswordLabel' | translate }}</mat-label>
           <mat-icon matPrefix>lock_outline</mat-icon>
           <input matInput [type]="showConfirmPassword ? 'text' : 'password'"
-                 placeholder="••••••••••" [(ngModel)]="confirmPassword" name="confirmPassword"
-                 id="register-confirm-password" [disabled]="authStore.loading()" required />
+                 placeholder="••••••••••" [(ngModel)]="confirmPassword" #confirmPwdCtrl="ngModel" name="confirmPassword"
+                 autocomplete="new-password" enterkeyhint="done" id="register-confirm-password"
+                 [attr.aria-invalid]="((confirmPwdCtrl.invalid && (confirmPwdCtrl.touched || confirmPwdCtrl.dirty)) || (password && confirmPassword && password !== confirmPassword)) ? 'true' : 'false'"
+                 [attr.aria-describedby]="(password && confirmPassword && password !== confirmPassword) ? 'register-password-mismatch' : null"
+                 [disabled]="authStore.loading()" required />
           <button mat-icon-button matSuffix type="button"
                   (click)="toggleConfirmPasswordVisibility()" id="toggle-confirm-password"
+                  [attr.aria-pressed]="showConfirmPassword"
+                  [attr.aria-label]="'iam.register.toggleConfirmPassword' | translate"
                   [disabled]="authStore.loading()">
             <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
@@ -73,7 +86,7 @@
 
         <!-- Error on password mismatch -->
         @if (password && confirmPassword && password !== confirmPassword) {
-          <p style="color: #ef4444; font-size: 12px; margin: -10px 0 15px 5px;">{{ 'iam.register.passwordMismatch' | translate }}</p>
+          <p id="register-password-mismatch" role="alert" style="color: #b91c1c; font-size: 12px; margin: -10px 0 15px 5px;">{{ 'iam.register.passwordMismatch' | translate }}</p>
         }
 
         <!-- Sign Up Button -->

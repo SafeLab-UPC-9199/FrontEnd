@@ -1,15 +1,16 @@
-<div class="table-container">
+<div class="table-container" tabindex="0" role="region" aria-labelledby="threshold-equipment-caption">
   <!-- Desktop table -->
   <table class="desktop-table">
+    <caption id="threshold-equipment-caption" class="visually-hidden">{{ 'routes.settings.threshold.title' | translate }}</caption>
     <thead>
       <tr>
-        <th>{{ 'settingsPage.thresholdConfig.equipment' | translate }}</th>
-        <th>{{ 'settingsPage.thresholdConfig.lab' | translate }}</th>
-        <th class="text-center">{{ 'settingsPage.thresholdConfig.minThreshold' | translate }}</th>
-        <th class="text-center">{{ 'settingsPage.thresholdConfig.maxThreshold' | translate }}</th>
-        <th class="text-center">{{ 'settingsPage.thresholdConfig.warningAt' | translate }}</th>
-        <th class="text-center">{{ 'settingsPage.thresholdConfig.current' | translate }}</th>
-        <th class="text-center">{{ 'settingsPage.thresholdConfig.action' | translate }}</th>
+        <th scope="col">{{ 'settingsPage.thresholdConfig.equipment' | translate }}</th>
+        <th scope="col">{{ 'settingsPage.thresholdConfig.lab' | translate }}</th>
+        <th scope="col" class="text-center">{{ 'settingsPage.thresholdConfig.minThreshold' | translate }}</th>
+        <th scope="col" class="text-center">{{ 'settingsPage.thresholdConfig.maxThreshold' | translate }}</th>
+        <th scope="col" class="text-center">{{ 'settingsPage.thresholdConfig.warningAt' | translate }}</th>
+        <th scope="col" class="text-center">{{ 'settingsPage.thresholdConfig.current' | translate }}</th>
+        <th scope="col" class="text-center">{{ 'settingsPage.thresholdConfig.action' | translate }}</th>
       </tr>
     </thead>
     <tbody>
@@ -30,19 +31,25 @@
           </td>
           <td class="text-center">
             <div class="threshold-input-wrapper">
-              <input type="number" [value]="item.minThreshold" (change)="onThresholdChange(item, 'minThreshold', $event)" />
+              <input type="number" [value]="item.minThreshold"
+                     [attr.aria-label]="'settingsPage.thresholdConfig.minThresholdFor' | translate:{ name: item.name }"
+                     (change)="onThresholdChange(item, 'minThreshold', $event)" />
               <span class="unit-label">{{ item.unit }}</span>
             </div>
           </td>
           <td class="text-center">
             <div class="threshold-input-wrapper">
-              <input type="number" [value]="item.maxThreshold" (change)="onThresholdChange(item, 'maxThreshold', $event)" />
+              <input type="number" [value]="item.maxThreshold"
+                     [attr.aria-label]="'settingsPage.thresholdConfig.maxThresholdFor' | translate:{ name: item.name }"
+                     (change)="onThresholdChange(item, 'maxThreshold', $event)" />
               <span class="unit-label">{{ item.unit }}</span>
             </div>
           </td>
           <td class="text-center">
             <div class="threshold-input-wrapper">
-              <input type="number" [value]="item.warningAt" (change)="onThresholdChange(item, 'warningAt', $event)" />
+              <input type="number" [value]="item.warningAt"
+                     [attr.aria-label]="'settingsPage.thresholdConfig.warningAtFor' | translate:{ name: item.name }"
+                     (change)="onThresholdChange(item, 'warningAt', $event)" />
               <span class="unit-label">{{ item.unit }}</span>
             </div>
           </td>
@@ -53,7 +60,9 @@
             </span>
           </td>
           <td class="text-center">
-            <button mat-icon-button class="action-btn" (click)="onEdit(item)">
+            <button mat-icon-button type="button" class="action-btn"
+                    [attr.aria-label]="'settingsPage.thresholdConfig.editEquipmentLabel' | translate:{ name: item.name }"
+                    (click)="onEdit(item)">
               <mat-icon>edit</mat-icon>
             </button>
           </td>

@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  platformProviderApiBaseUrl: 'https://backend-5mih.onrender.com',
+  platformProviderApiBaseUrl: 'https://safelab-backend.onrender.com',
   platformProviderAuthenticationEndpointPath: '/api/v1/authentication',
   platformProviderAlertsEndpointPath: '/api/v1/alerts',
   platformProviderIncidentsEndpointPath: '/api/v1/incidents',

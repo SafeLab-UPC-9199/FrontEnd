@@ -75,6 +75,8 @@ export class AuthStore {
         let errorMsg = 'Failed to register account. Please try again.';
         if (err.name === 'TimeoutError') {
           errorMsg = 'Connection timed out. Please try again.';
+        } else if (err.status === 409) {
+          errorMsg = err.error?.message || 'This email is already registered. Please sign in instead.';
         } else if (err.status === 400) {
           if (err.error?.message === 'EMAIL_ALREADY_EXISTS_UNCONFIRMED') {
             errorMsg = 'This email is already registered but unconfirmed. Redirecting to verification...';
@@ -154,13 +156,17 @@ export class AuthStore {
     });
   }
 
-  signOut(): void {
+  clearSession(): void {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     this.currentUserSignal.set(null);
     this.isAuthenticatedSignal.set(false);
     this.twoFactorRequiredSignal.set(false);
     this.errorSignal.set(null);
+  }
+
+  signOut(): void {
+    this.clearSession();
     this.router.navigate(['/login']);
   }
 
@@ -252,15 +258,22 @@ export class AuthStore {
     if (err.status === 429) {
       return err.error?.message || 'Too many sign-in attempts. Please wait a moment and try again.';
     }
+    const msg = typeof err.error?.message === 'string' ? err.error.message : '';
+    const isUnconfirmed =
+      err.error?.message === 'ACCOUNT_NOT_CONFIRMED' ||
+      Boolean(err.error?.email) ||
+      (!msg.toLowerCase().includes('incorrect password') && msg.toLowerCase().includes('unconfirmed')) ||
+      msg.toLowerCase().includes('not confirmed');
+    if ((err.status === 401 || err.status === 403) && isUnconfirmed) {
+      const targetEmail = err.error?.email || email;
+      this.router.navigate(['/confirm-account'], { queryParams: { email: targetEmail } });
+      return 'Your account is not confirmed yet. Redirecting to verification...';
+    }
     if (err.status === 400 || err.status === 401) {
       if (this.twoFactorRequiredSignal()) {
         return err.error?.message || 'Invalid verification or backup code.';
       }
       return 'Incorrect email/username or password.';
-    }
-    if (err.status === 403 && err.error?.message === 'ACCOUNT_NOT_CONFIRMED') {
-      this.router.navigate(['/confirm-account'], { queryParams: { email } });
-      return 'Your account is not confirmed yet. Redirecting to verification...';
     }
     if (err.status === 0) {
       return 'Cannot connect to the authorization server.';

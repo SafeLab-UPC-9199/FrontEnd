@@ -272,6 +272,7 @@ export class LaboratoryStore {
 
   createLaboratory(laboratory: Laboratory): void {
     this.loadingSignal.set(true);
+    this.errorSignal.set(null);
     this.creationSuccessSignal.set(false);
 
     this.api.create(laboratory).pipe(
@@ -290,6 +291,7 @@ export class LaboratoryStore {
 
   updateLaboratory(id: number, laboratory: Laboratory): void {
     this.loadingSignal.set(true);
+    this.errorSignal.set(null);
     this.creationSuccessSignal.set(false);
 
     this.api.update(laboratory, id).pipe(

@@ -1,6 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
 import { AuthStore } from '../../iam/application/auth.store';
 import {
   AuditTrailEntryDto,
@@ -15,6 +16,7 @@ export class SecurityStore {
   private readonly securityService = inject(SecurityService);
   private readonly authStore = inject(AuthStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService, { optional: true });
 
   private readonly statusSignal = signal<SecurityStatusDto | null>(null);
   private readonly statusLoadingSignal = signal(false);
@@ -70,7 +72,7 @@ export class SecurityStore {
         this.authStore.updateSecurityFlags(status.atRisk, status.passwordExpired, status.securityStatus);
       },
       error: err => {
-        this.statusErrorSignal.set(err.error?.message || 'Unable to load account security status.');
+        this.statusErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.statusLoadError', 'Unable to load account security status.'));
       }
     });
   }
@@ -84,7 +86,7 @@ export class SecurityStore {
     ).subscribe({
       next: sessions => this.sessionsSignal.set(sessions ?? []),
       error: err => {
-        this.sessionsErrorSignal.set(err.error?.message || 'Unable to load active sessions.');
+        this.sessionsErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.sessionsLoadError', 'Unable to load active sessions.'));
       }
     });
   }
@@ -104,7 +106,7 @@ export class SecurityStore {
         this.auditTrailsSignal.set(sorted);
       },
       error: err => {
-        this.auditErrorSignal.set(err.error?.message || 'Unable to load security history.');
+        this.auditErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.historyLoadError', 'Unable to load security history.'));
       }
     });
   }
@@ -119,7 +121,7 @@ export class SecurityStore {
     ).subscribe({
       next: data => this.setupDataSignal.set(data),
       error: err => {
-        this.twoFactorErrorSignal.set(err.error?.message || 'Failed to initiate 2FA setup.');
+        this.twoFactorErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.setup2faError', 'Failed to initiate 2FA setup.'));
       }
     });
   }
@@ -144,7 +146,7 @@ export class SecurityStore {
         onSuccess?.();
       },
       error: err => {
-        this.twoFactorErrorSignal.set(err.error?.message || 'Invalid verification code.');
+        this.twoFactorErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.invalidVerificationCode', 'Invalid verification code.'));
       }
     });
   }
@@ -164,7 +166,7 @@ export class SecurityStore {
         onSuccess?.();
       },
       error: err => {
-        this.twoFactorErrorSignal.set(err.error?.message || 'Unable to disable 2FA.');
+        this.twoFactorErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.disable2faError', 'Unable to disable 2FA.'));
       }
     });
   }
@@ -182,7 +184,7 @@ export class SecurityStore {
         onSuccess?.();
       },
       error: err => {
-        this.twoFactorErrorSignal.set(err.error?.message || 'Unable to regenerate backup codes.');
+        this.twoFactorErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.regenerateBackupCodesError', 'Unable to regenerate backup codes.'));
       }
     });
   }
@@ -209,8 +211,13 @@ export class SecurityStore {
         onSuccess?.();
       },
       error: err => {
-        this.sessionsErrorSignal.set(err.error?.message || 'Failed to revoke session.');
+        this.sessionsErrorSignal.set(err.error?.message || this.t('settingsPage.securityAccess.revokeSessionError', 'Failed to revoke session.'));
       }
     });
+  }
+
+  private t(key: string, fallback: string): string {
+    const value = this.translate?.instant(key);
+    return value && value !== key ? value : fallback;
   }
 }

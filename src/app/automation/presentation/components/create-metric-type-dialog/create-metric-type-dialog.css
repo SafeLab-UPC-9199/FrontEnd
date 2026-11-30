@@ -99,12 +99,17 @@
 
 .custom-input {
   border: none;
-  outline: none;
   width: 100%;
   font-size: 14px;
   color: #0f172a;
   background: transparent;
   font-family: inherit;
+}
+
+.custom-input:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .custom-input::placeholder {
@@ -187,7 +192,6 @@
   color: #0f172a;
   background: transparent;
   border: none;
-  outline: none;
 }
 
 ::ng-deep .custom-select-control .mat-mdc-select-trigger {

@@ -19,6 +19,13 @@
     </div>
   </div>
 
+  @if (laboratoryStore.error()) {
+    <div role="alert" style="color: #b91c1c; background-color: #fef2f2; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ laboratoryStore.error() }}</span>
+    </div>
+  }
+
   <app-lab-general-info [(formData)]="formData" />
 
   <app-lab-sensors-config [(metricSubscriptions)]="formData.metricSubscriptions" />

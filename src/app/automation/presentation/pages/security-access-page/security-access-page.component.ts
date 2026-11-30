@@ -138,11 +138,23 @@ export class SecurityAccessPageComponent implements OnInit {
     this.disableCode = '';
   }
 
+  canDisable2FA(): boolean {
+    if (this.securityStore.twoFactorLoading()) return false;
+    const password = this.disablePassword.trim();
+    const code = this.disableCode.trim();
+    if (code.length > 0 && code.length !== 6 && code.length !== 8) return false;
+    return password.length > 0 || code.length === 6 || code.length === 8;
+  }
+
   onConfirmDisable2FA(): void {
     const password = this.disablePassword.trim();
     const code = this.disableCode.trim();
-    if (!password || code.length !== 6) return;
-    this.securityStore.disableTwoFactor({ password, code }, () => {
+    if (code.length > 0 && code.length !== 6 && code.length !== 8) return;
+    if (!password && !code) return;
+    const payload: { password?: string; code?: string } = {};
+    if (password) payload.password = password;
+    if (code) payload.code = code;
+    this.securityStore.disableTwoFactor(payload, () => {
       this.onCancelDisable2FA();
       this.notify(this.translate.instant('settingsPage.securityAccess.twoFactorDisabledMsg'));
     });

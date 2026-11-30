@@ -43,7 +43,7 @@
         </div>
 
         <h3 class="timeline-title">{{ record.name }}</h3>
-        <p class="timeline-desc">{{ record.lab }} — {{ record.description }}</p>
+        <p class="timeline-desc">{{ record.lab }} - {{ record.description }}</p>
 
         <button class="timeline-link" (click)="$event.stopPropagation(); select(record)">
           {{ (record.status === 'Resolved' ? 'history.timeline.viewIncident' : 'history.timeline.viewDetails') | translate }} →

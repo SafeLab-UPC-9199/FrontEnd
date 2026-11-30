@@ -9,10 +9,17 @@
     <nav class="breadcrumb">
       <a routerLink="/alerts" class="breadcrumb-link">{{ 'incident.resolve.breadcrumbIncidents' | translate }}</a>
       <mat-icon>chevron_right</mat-icon>
-      <a [routerLink]="['/alerts/incident']" [queryParams]="{ id: alertId() }" class="breadcrumb-link">{{ 'incident.details.incidentId' | translate }}{{ alert()?.id || '4821' }}</a>
+      <a [routerLink]="['/alerts/incident']" [queryParams]="incidentId() ? { id: alertId(), incidentId: incidentId() } : { id: alertId() }" class="breadcrumb-link">{{ 'incident.details.incidentId' | translate }}{{ alert()?.id || '4821' }}</a>
       <mat-icon>chevron_right</mat-icon>
       <span class="breadcrumb-current">{{ 'incident.resolve.breadcrumbResolve' | translate }}</span>
     </nav>
+
+    @if (actionError()) {
+      <div role="alert" style="color: #b91c1c; background-color: #fef2f2; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ actionError() }}</span>
+      </div>
+    }
   
     <!-- Page Title -->
     <div class="page-header">
@@ -210,7 +217,7 @@
         {{ 'incident.resolve.permanentLogNotice' | translate }}
       </p>
       <div class="footer-actions">
-        <a [routerLink]="['/alerts/incident']" [queryParams]="{ id: alertId() }" class="btn btn-cancel">
+        <a [routerLink]="['/alerts/incident']" [queryParams]="incidentId() ? { id: alertId(), incidentId: incidentId() } : { id: alertId() }" class="btn btn-cancel">
           <mat-icon>close</mat-icon> {{ 'common.cancel' | translate }}
         </a>
         <button class="btn btn-confirm" [disabled]="!canConfirm" (click)="onConfirm()">

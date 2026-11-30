@@ -46,7 +46,9 @@
             <mat-label>{{ 'iam.login.emailLabel' | translate }}</mat-label>
             <mat-icon matPrefix>mail_outline</mat-icon>
             <input matInput type="email" [placeholder]="'iam.login.emailPlaceholder' | translate"
-                   [(ngModel)]="email" name="email" autocomplete="email" id="login-email"
+                   [(ngModel)]="email" #loginEmail="ngModel" name="email"
+                   autocomplete="username" spellcheck="false" enterkeyhint="next" id="login-email"
+                   [attr.aria-invalid]="loginEmail.invalid && (loginEmail.touched || loginEmail.dirty) ? 'true' : 'false'"
                    [disabled]="authStore.loading()" required />
           </mat-form-field>
 
@@ -58,11 +60,13 @@
             <mat-label>{{ 'iam.login.passwordLabel' | translate }}</mat-label>
             <mat-icon matPrefix>lock_outline</mat-icon>
             <input matInput [type]="showPassword ? 'text' : 'password'"
-                   placeholder="••••••••••" [(ngModel)]="password" name="password"
-                   autocomplete="current-password" id="login-password"
+                   placeholder="••••••••••" [(ngModel)]="password" #loginPassword="ngModel" name="password"
+                   autocomplete="current-password" enterkeyhint="done" id="login-password"
+                   [attr.aria-invalid]="loginPassword.invalid && (loginPassword.touched || loginPassword.dirty) ? 'true' : 'false'"
                    [disabled]="authStore.loading()" required />
             <button mat-icon-button matSuffix type="button"
                     (click)="togglePasswordVisibility()" id="toggle-password"
+                    [attr.aria-pressed]="showPassword"
                     [attr.aria-label]="'iam.login.togglePassword' | translate"
                     [disabled]="authStore.loading()">
               <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
@@ -83,9 +87,10 @@
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>{{ 'iam.login.totpLabel' | translate }}</mat-label>
               <mat-icon matPrefix>pin</mat-icon>
-              <input matInput type="text" inputmode="numeric" maxlength="6"
-                     placeholder="000000" [(ngModel)]="totpCode" name="totpCode"
-                     autocomplete="one-time-code" id="login-totp-code"
+              <input matInput type="text" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                     placeholder="000000" [(ngModel)]="totpCode" #loginTotp="ngModel" name="totpCode"
+                     autocomplete="one-time-code" spellcheck="false" enterkeyhint="done" id="login-totp-code"
+                     [attr.aria-invalid]="loginTotp.invalid && (loginTotp.touched || loginTotp.dirty) ? 'true' : 'false'"
                      [disabled]="authStore.loading()" required />
             </mat-form-field>
           } @else {
@@ -94,8 +99,9 @@
               <mat-icon matPrefix>vpn_key</mat-icon>
               <input matInput type="text" maxlength="12"
                      [placeholder]="'iam.login.backupCodePlaceholder' | translate"
-                     [(ngModel)]="backupCode" name="backupCode"
-                     autocomplete="off" id="login-backup-code"
+                     [(ngModel)]="backupCode" #loginBackup="ngModel" name="backupCode"
+                     autocomplete="off" spellcheck="false" enterkeyhint="done" id="login-backup-code"
+                     [attr.aria-invalid]="loginBackup.invalid && (loginBackup.touched || loginBackup.dirty) ? 'true' : 'false'"
                      [disabled]="authStore.loading()" required />
             </mat-form-field>
           }

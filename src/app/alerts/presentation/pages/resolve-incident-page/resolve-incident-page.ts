@@ -6,15 +6,16 @@ import { CommonModule } from '@angular/common';
 import { AlertsStore } from '../../../application/alerts.store';
 import { AlertsApi } from '../../../infrastructure/alerts-api';
 import { Alert } from '../../../domain/model/alert.entity';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 type ResolutionType = 'manual' | 'automated' | 'escalated';
 
 @Component({
   selector: 'app-resolve-incident-page',
   standalone: true,
-  imports: [MatIconModule, RouterLink, FormsModule, CommonModule, TranslatePipe, MatProgressSpinner],
+  imports: [MatIconModule, RouterLink, FormsModule, CommonModule, TranslatePipe, MatProgressSpinner, MatSnackBarModule],
   templateUrl: './resolve-incident-page.html',
   styleUrls: ['./resolve-incident-page.css'],
 })
@@ -23,6 +24,8 @@ export class ResolveIncidentPage {
   private readonly route = inject(ActivatedRoute);
   private readonly alertsStore = inject(AlertsStore);
   private readonly alertsApi = inject(AlertsApi);
+  private readonly snackBar = inject(MatSnackBar);
+  private readonly translate = inject(TranslateService);
 
   resolutionNote = signal<string>('');
   resolutionType = signal<ResolutionType>('manual');
@@ -33,6 +36,8 @@ export class ResolveIncidentPage {
 
   readonly MAX_CHARS = 500;
   readonly alertId = signal<number | null>(null);
+  readonly incidentId = signal<number | null>(null);
+  readonly actionError = signal<string | null>(null);
   readonly isLoading = computed(() => {
     return this.alertsStore.loading() || !this.alert();
   });
@@ -96,6 +101,8 @@ export class ResolveIncidentPage {
       if (id) {
         this.alertId.set(Number(id));
       }
+      const incId = Number(params['incidentId']);
+      this.incidentId.set(Number.isFinite(incId) && incId > 0 ? incId : null);
     });
   }
 
@@ -172,23 +179,34 @@ export class ResolveIncidentPage {
       const currentAlert = this.alertsStore.getAlertById(id)();
       if (currentAlert) {
         const note = this.resolutionNote().trim();
+        this.actionError.set(null);
         this.alertsApi.resolveAlert(id).subscribe({
-          next: () => this.alertsStore.loadAlerts(),
-          error: () => this.alertsStore.loadAlerts()
-        });
-        this.alertsApi.resolveIncident(id, note).subscribe({
           next: () => {
-            this.alertsStore.loadAlerts();
-            this.router.navigate(['/alerts']);
+            const incId = this.incidentId();
+            if (!incId) {
+              this.alertsStore.loadAlerts();
+              this.router.navigate(['/alerts']);
+              return;
+            }
+            this.alertsApi.resolveIncident(incId, note).subscribe({
+              next: () => {
+                this.alertsStore.loadAlerts();
+                this.router.navigate(['/alerts']);
+              },
+              error: (err) => this.showError(err)
+            });
           },
-          error: () => {
-            this.alertsStore.loadAlerts();
-            this.router.navigate(['/alerts']);
-          }
+          error: (err) => this.showError(err)
         });
         return;
       }
     }
     this.router.navigate(['/alerts']);
+  }
+
+  private showError(err: any): void {
+    const msg = err?.error?.message || (typeof err?.error === 'string' ? err.error : null) || this.translate.instant('incident.details.actionFailed');
+    this.actionError.set(msg);
+    this.snackBar.open(msg, this.translate.instant('common.close'), { duration: 4000 });
   }
 }

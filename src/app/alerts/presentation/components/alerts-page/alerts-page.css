@@ -25,6 +25,10 @@
   color: #16a34a !important;
 }
 
+.text-blue {
+  color: #2563eb !important;
+}
+
 /* Header */
 .header-section {
   display: flex;
@@ -168,10 +172,15 @@
 
 .search-box input {
   border: none;
-  outline: none;
   font-size: 14px;
   width: 100%;
   color: #0f172a;
+}
+
+.search-box input:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .dropdown {
@@ -257,6 +266,10 @@
   background-color: #16a34a;
 }
 
+.alert-indicator.pill-info {
+  background-color: #2563eb;
+}
+
 .alert-content-wrapper {
   display: flex;
   justify-content: space-between;
@@ -293,6 +306,11 @@
 
 .alert-pill.pill-resolved {
   background-color: #16a34a;
+  color: white;
+}
+
+.alert-pill.pill-info {
+  background-color: #2563eb;
   color: white;
 }
 

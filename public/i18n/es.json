@@ -41,7 +41,7 @@
     },
     "panel": {
       "activeAlerts": "Alertas Activas",
-      "activeAlertsSubtitle": "Ordenadas por severidad — más críticas primero",
+      "activeAlertsSubtitle": "Ordenadas por severidad - más críticas primero",
       "viewAll": "Ver todos",
       "equipmentStatus": "Estado del Equipo",
       "equipmentStatusSubtitle": "Lecturas de temperatura actuales",
@@ -89,9 +89,19 @@
       "resolvedToday": "Resueltas Hoy",
       "CRITICAL": "Alertas Críticas",
       "WARNING": "Alertas de Advertencia",
+      "INFO": "Alertas Informativas",
       "RESOLVED TODAY": "Resueltos Hoy",
       "alerts": "alertas"
     },
+    "statuses": {
+      "open": "Abierta",
+      "acknowledged": "Reconocida",
+      "inProgress": "En Progreso",
+      "escalated": "Escalada",
+      "closed": "Cerrada"
+    },
+    "mainLaboratory": "Laboratorio Principal",
+    "resolvedJustNow": "Resuelta · Ahora mismo",
     "total": "{{count}} alertas en total",
     "button": {
       "investigate": "Investigar"
@@ -212,7 +222,7 @@
     "notes": {
       "general": "Notas generales del turno",
       "generalHint": "Resumen de operaciones generales y observaciones no críticas.",
-      "handover": "Nota de entrega — para el próximo turno",
+      "handover": "Nota de entrega - para el próximo turno",
       "handoverSubtitle": "Información crítica para el próximo operador.",
       "handoverNotice": "Esta nota será mostrada al próximo operador.",
       "placeholder": "Ingresa notas aquí...",
@@ -333,7 +343,8 @@
         "lastLogin": "Último Inicio de Sesión",
         "status": "Estado"
       },
-      "changePermissions": "Cambiar permisos de usuario"
+      "changePermissions": "Cambiar permisos de usuario",
+      "changePermissionsFor": "Cambiar permisos de {{name}}"
     }
   },
   "routes": {
@@ -376,6 +387,10 @@
     "reports": {
       "title": "Reportes",
       "subtitle": "Generar y ver reportes del sistema"
+    },
+    "resolveIncident": {
+      "title": "Resolver Incidente",
+      "subtitle": "Registrar detalles de resolución para el incidente activo"
     },
     "settings": {
       "sensor": {
@@ -454,6 +469,7 @@
       "passwordLabel": "Contraseña",
       "confirmPasswordLabel": "Confirmar contraseña",
       "passwordMismatch": "Las contraseñas no coinciden.",
+      "toggleConfirmPassword": "Mostrar u ocultar confirmación de contraseña",
       "signUpButton": "Crear cuenta",
       "signingUp": "Creando cuenta...",
       "alreadyHaveAccount": "¿Ya tienes una cuenta?",
@@ -491,7 +507,7 @@
       "thresholdLabel": "Umbral:",
       "exceededByLabel": "Excedido por:",
       "durationLabel": "Duración:",
-      "chartHeader": "Gráfico en tiempo real — Últimas 2 horas",
+      "chartHeader": "Gráfico en tiempo real - Últimas 2 horas",
       "normalRange": "Rango normal",
       "thresholdExceeded": "Umbral excedido",
       "limitLabel": "Límite:",
@@ -517,7 +533,7 @@
       "resolveHelpText": "Resolver requiere una nota que describa la acción correctiva tomada.",
       "incidentTimeline": "Cronología del incidente",
       "limitBreachDetected": "Infracción de límite detectada",
-      "readingFirstBreach": "Lectura: {{value}} — primera infracción registrada",
+      "readingFirstBreach": "Lectura: {{value}} - primera infracción registrada",
       "alertDispatched": "Alerta despachada",
       "notificationDuty": "Notificación enviada al coordinador de laboratorio de turno",
       "automationTriggered": "Automatización activada",
@@ -526,7 +542,16 @@
       "awaitingState": "Esperando resolución",
       "noteSaved": "Nota de acción correctiva guardada.",
       "remainsActive": "El incidente permanece activo.",
-      "loading": "Cargando detalles del incidente..."
+      "loading": "Cargando detalles del incidente...",
+      "acknowledgeAlert": "Reconocer alerta",
+      "attendIncident": "Atender incidente (En progreso)",
+      "closeIncident": "Cerrar incidente",
+      "maxLabel": "Máx",
+      "minLabel": "Mín",
+      "fallbackEquipment": "Refrigerador B2",
+      "fallbackTitle": "Umbral de temperatura excedido",
+      "actionFailed": "No se pudo actualizar el estado de la alerta. Inténtalo de nuevo.",
+      "noLinkedIncident": "No se encontró un incidente vinculado a esta alerta para escalar."
     },
     "resolve": {
       "breadcrumbIncidents": "Incidentes",
@@ -570,6 +595,15 @@
     "escalate": {
       "escalation_reason": "Motivo de escalación",
       "select_reason": "Seleccionar motivo...",
+      "target_role": "Rol de supervisión destino",
+      "roles": {
+        "SUPERVISOR": "Supervisor de laboratorio",
+        "SAFETY_MANAGER": "Gerente de seguridad",
+        "COORDINATOR": "Coordinador de seguridad",
+        "DIRECTOR_OF_QUALITY": "Director de calidad"
+      },
+      "email_channel": "Correo electrónico",
+      "in_app_channel": "Notificación en la aplicación",
       "message_to_supervisor": "Mensaje al supervisor",
       "add_context_for_the": "Añadir contexto para el supervisor...",
       "notify_via": "Notificar por",
@@ -713,7 +747,7 @@
       "changePhoto": "Cambiar foto",
       "accountStatus": "Estado de la cuenta",
       "systemState": "Estado del sistema",
-      "activeVerified": "Activo — Verificado",
+      "activeVerified": "Activo - Verificado",
       "accessTier": "Nivel de acceso",
       "labCoordinator": "Coordinador de laboratorio (Nivel 1)",
       "requestRoleChange": "Solicitar cambio de rol",
@@ -785,9 +819,9 @@
       "done": "Listo",
       "regenerateBackupCodes": "Regenerar códigos de respaldo",
       "disable2fa": "Deshabilitar 2FA",
-      "disable2faHint": "Ingresa tu contraseña actual y el código de 6 dígitos del autenticador para deshabilitar 2FA.",
+      "disable2faHint": "Ingresa tu contraseña actual o un código de 6 dígitos del autenticador / código de respaldo de 8 caracteres para deshabilitar 2FA.",
       "disablePasswordLabel": "Contraseña actual",
-      "disableCodeLabel": "Código de 6 dígitos del autenticador",
+      "disableCodeLabel": "Código del autenticador (6 dígitos) o de respaldo (8 caracteres)",
       "confirmDisable2fa": "Confirmar desactivación",
       "twoFactorEnabledMsg": "Autenticación de dos factores habilitada.",
       "twoFactorDisabledMsg": "Autenticación de dos factores deshabilitada.",
@@ -804,6 +838,18 @@
       "revoke": "Revocar",
       "revoking": "Revocando...",
       "sessionRevokedMsg": "Sesión revocada.",
+      "unknownDevice": "Dispositivo desconocido",
+      "unknownLocation": "Desconocida",
+      "qrAlt": "Código QR de 2FA TOTP",
+      "revokeSessionLabel": "Revocar sesión de {{device}}",
+      "statusLoadError": "No se pudo cargar el estado de seguridad de la cuenta.",
+      "sessionsLoadError": "No se pudieron cargar las sesiones activas.",
+      "historyLoadError": "No se pudo cargar el historial de seguridad.",
+      "setup2faError": "No se pudo iniciar la configuración de 2FA.",
+      "invalidVerificationCode": "Código de verificación inválido.",
+      "disable2faError": "No se pudo deshabilitar 2FA.",
+      "regenerateBackupCodesError": "No se pudieron regenerar los códigos de respaldo.",
+      "revokeSessionError": "No se pudo revocar la sesión.",
       "accountStatus": "Estado de la cuenta",
       "loginHistoryTitle": "Historial de Acceso y Seguridad",
       "loginHistorySubtitle": "Registro de auditoría de inicios de sesión, eventos 2FA y revocaciones de sesión.",
@@ -872,6 +918,10 @@
       "current": "Actual",
       "action": "Acción",
       "updateLimits": "Actualizar límites",
+      "editEquipmentLabel": "Editar {{name}}",
+      "minThresholdFor": "Umbral mínimo para {{name}}",
+      "maxThresholdFor": "Umbral máximo para {{name}}",
+      "warningAtFor": "Umbral de advertencia para {{name}}",
       "1000_pm": "10:00 PM",
       "0600_am": "06:00 AM"
     },
@@ -976,7 +1026,7 @@
     "emergencyProtocol": "Protocolo de emergencia",
     "addObservation": "Añadir observación",
     "tempLabel": "Temp",
-    "activeIncidentLabel": "Incidente activo —",
+    "activeIncidentLabel": "Incidente activo -",
     "estBreach": "Infracción est. en",
     "atCurrentRate": "A la tasa actual de escalada...",
     "viewDetails": "Ver detalles",
@@ -998,7 +1048,7 @@
     "statusRunning": "Ejecutándose",
     "statusStandby": "En espera",
     "noRules": "No hay reglas de automatización activas para este laboratorio.",
-    "thresholdExceededInfo": "Umbral: {{threshold}}{{unit}} — excedido por {{diff}}{{unit}}",
+    "thresholdExceededInfo": "Umbral: {{threshold}}{{unit}} - excedido por {{diff}}{{unit}}",
     "tabs": {
       "systems": "Sistemas",
       "notifications": "Notificaciones",

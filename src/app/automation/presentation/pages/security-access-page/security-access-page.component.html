@@ -14,7 +14,7 @@
       </div>
 
       @if (securityStore.statusLoading() && !securityStore.status()) {
-        <div class="state-box" role="status">
+        <div class="state-box">
           <mat-spinner diameter="28"></mat-spinner>
           <span>{{ 'settingsPage.securityAccess.loadingStatus' | translate }}</span>
         </div>
@@ -88,27 +88,35 @@
             <label class="field-label" for="current-password-input">{{ 'settingsPage.securityAccess.currentPassword' | translate }}</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <input id="current-password-input" matInput type="password" formControlName="currentPassword"
+                     autocomplete="current-password" enterkeyhint="next"
+                     [attr.aria-invalid]="passwordForm.get('currentPassword')?.invalid && passwordForm.get('currentPassword')?.touched ? 'true' : 'false'"
                      [placeholder]="'settingsPage.securityAccess.passwordPlaceholder' | translate">
             </mat-form-field>
           </div>
 
           <div class="form-field">
             <label class="field-label" for="new-password-input">{{ 'settingsPage.securityAccess.newPassword' | translate }}</label>
+            <div id="new-password-help" class="helper-text" style="margin-top: 0; margin-bottom: 6px;">{{ 'settingsPage.securityAccess.passwordHelp' | translate }}</div>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <input id="new-password-input" matInput type="password" formControlName="newPassword"
+                     autocomplete="new-password" enterkeyhint="next"
+                     aria-describedby="new-password-help"
+                     [attr.aria-invalid]="passwordForm.get('newPassword')?.invalid && passwordForm.get('newPassword')?.touched ? 'true' : 'false'"
                      [placeholder]="'settingsPage.securityAccess.passwordPlaceholder' | translate">
             </mat-form-field>
-            <div class="helper-text">{{ 'settingsPage.securityAccess.passwordHelp' | translate }}</div>
           </div>
 
           <div class="form-field">
             <label class="field-label" for="confirm-password-input">{{ 'settingsPage.securityAccess.confirmNewPassword' | translate }}</label>
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <input id="confirm-password-input" matInput type="password" formControlName="confirmPassword"
+                     autocomplete="new-password" enterkeyhint="done"
+                     [attr.aria-invalid]="((passwordForm.get('confirmPassword')?.invalid || passwordForm.errors?.['mismatch']) && passwordForm.get('confirmPassword')?.touched) ? 'true' : 'false'"
+                     [attr.aria-describedby]="(passwordForm.errors?.['mismatch'] && passwordForm.get('confirmPassword')?.touched) ? 'password-mismatch-error' : null"
                      [placeholder]="'settingsPage.securityAccess.passwordPlaceholder' | translate">
             </mat-form-field>
             @if (passwordForm.errors?.['mismatch'] && passwordForm.get('confirmPassword')?.touched) {
-              <div class="helper-text text-error">{{ 'settingsPage.securityAccess.passwordMismatch' | translate }}</div>
+              <div id="password-mismatch-error" role="alert" class="helper-text text-error">{{ 'settingsPage.securityAccess.passwordMismatch' | translate }}</div>
             }
           </div>
 
@@ -170,7 +178,7 @@
 
             @if (qrImageSrc(); as qrSrc) {
               <div class="qr-box">
-                <img [src]="qrSrc" alt="TOTP 2FA QR Code" class="qr-image" width="160" height="160">
+                <img [src]="qrSrc" [alt]="'settingsPage.securityAccess.qrAlt' | translate" class="qr-image" width="160" height="160">
               </div>
             }
 
@@ -201,8 +209,10 @@
             <form (ngSubmit)="onEnable2FA()" class="verify-2fa-form">
               <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
                 <mat-label>{{ 'settingsPage.securityAccess.verificationCode' | translate }}</mat-label>
-                <input matInput type="text" inputmode="numeric" maxlength="6" placeholder="000000"
-                       [(ngModel)]="totpVerifyCode" name="totpVerifyCode"
+                <input id="totp-verify-code" matInput type="text" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000"
+                       [(ngModel)]="totpVerifyCode" #totpVerifyCtrl="ngModel" name="totpVerifyCode"
+                       autocomplete="one-time-code" spellcheck="false" enterkeyhint="done"
+                       [attr.aria-invalid]="totpVerifyCtrl.invalid && (totpVerifyCtrl.touched || totpVerifyCtrl.dirty) ? 'true' : 'false'"
                        [disabled]="securityStore.twoFactorLoading()" required>
               </mat-form-field>
 
@@ -240,14 +250,17 @@
                 <p class="helper-text">{{ 'settingsPage.securityAccess.disable2faHint' | translate }}</p>
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
                   <mat-label>{{ 'settingsPage.securityAccess.disablePasswordLabel' | translate }}</mat-label>
-                  <input matInput type="password" [(ngModel)]="disablePassword" name="disablePassword"
-                         [disabled]="securityStore.twoFactorLoading()" required>
+                  <input id="disable-2fa-password" matInput type="password" [(ngModel)]="disablePassword" name="disablePassword"
+                         autocomplete="current-password" enterkeyhint="next"
+                         [disabled]="securityStore.twoFactorLoading()">
                 </mat-form-field>
                 <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
                   <mat-label>{{ 'settingsPage.securityAccess.disableCodeLabel' | translate }}</mat-label>
-                  <input matInput type="text" inputmode="numeric" maxlength="6" placeholder="000000"
+                  <input id="disable-2fa-code" matInput type="text" maxlength="8" placeholder="000000"
                          [(ngModel)]="disableCode" name="disableCode"
-                         [disabled]="securityStore.twoFactorLoading()" required>
+                         autocomplete="one-time-code" spellcheck="false" enterkeyhint="done"
+                         [attr.aria-invalid]="disableCode.trim().length > 0 && disableCode.trim().length !== 6 && disableCode.trim().length !== 8 ? 'true' : 'false'"
+                         [disabled]="securityStore.twoFactorLoading()">
                 </mat-form-field>
                 <div class="inline-actions">
                   <button mat-button type="button" (click)="onCancelDisable2FA()"
@@ -255,7 +268,7 @@
                     {{ 'settingsPage.securityAccess.cancel' | translate }}
                   </button>
                   <button mat-flat-button color="warn" type="submit"
-                          [disabled]="securityStore.twoFactorLoading() || !disablePassword.trim() || disableCode.trim().length !== 6">
+                          [disabled]="!canDisable2FA()">
                     {{ 'settingsPage.securityAccess.confirmDisable2fa' | translate }}
                   </button>
                 </div>
@@ -304,7 +317,7 @@
       </div>
 
       @if (securityStore.sessionsLoading() && securityStore.sessions().length === 0) {
-        <div class="state-box" role="status">
+        <div class="state-box">
           <mat-spinner diameter="28"></mat-spinner>
           <span>{{ 'settingsPage.securityAccess.sessionsLoading' | translate }}</span>
         </div>
@@ -322,15 +335,16 @@
           <span>{{ 'settingsPage.securityAccess.sessionsEmpty' | translate }}</span>
         </div>
       } @else {
-        <div class="table-scroll">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="active-sessions-caption">
           <table class="data-table">
+            <caption id="active-sessions-caption" class="visually-hidden">{{ 'settingsPage.securityAccess.activeSessions' | translate }}</caption>
             <thead>
               <tr>
-                <th>{{ 'settingsPage.securityAccess.device' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.ipAddress' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.location' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.lastActivity' | translate }}</th>
-                <th class="col-actions">{{ 'common.actions' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.device' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.ipAddress' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.location' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.lastActivity' | translate }}</th>
+                <th scope="col" class="col-actions">{{ 'common.actions' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -338,18 +352,19 @@
                 <tr>
                   <td>
                     <div class="device-cell">
-                      <span class="device-name">{{ session.userAgent || 'Unknown device' }}</span>
+                      <span class="device-name">{{ session.userAgent || ('settingsPage.securityAccess.unknownDevice' | translate) }}</span>
                       @if (session.current) {
                         <span class="status-pill" data-tone="ok">{{ 'settingsPage.securityAccess.currentSession' | translate }}</span>
                       }
                     </div>
                   </td>
                   <td><code>{{ session.ipAddress || '-' }}</code></td>
-                  <td>{{ session.location || 'Unknown' }}</td>
+                  <td>{{ session.location || ('settingsPage.securityAccess.unknownLocation' | translate) }}</td>
                   <td>{{ session.lastActivityAt | date:'medium' }}</td>
                   <td class="col-actions">
                     <button mat-stroked-button color="warn" type="button"
                             (click)="onRevokeSession(session)"
+                            [attr.aria-label]="'settingsPage.securityAccess.revokeSessionLabel' | translate:{ device: session.userAgent || ('settingsPage.securityAccess.unknownDevice' | translate) }"
                             [disabled]="securityStore.revokingSessionId() === session.sessionId">
                       {{ (securityStore.revokingSessionId() === session.sessionId
                         ? 'settingsPage.securityAccess.revoking'
@@ -379,7 +394,7 @@
       </div>
 
       @if (securityStore.auditLoading() && securityStore.auditTrails().length === 0) {
-        <div class="state-box" role="status">
+        <div class="state-box">
           <mat-spinner diameter="28"></mat-spinner>
           <span>{{ 'settingsPage.securityAccess.historyLoading' | translate }}</span>
         </div>
@@ -397,15 +412,16 @@
           <span>{{ 'settingsPage.securityAccess.historyEmpty' | translate }}</span>
         </div>
       } @else {
-        <div class="table-scroll">
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="login-history-caption">
           <table class="data-table">
+            <caption id="login-history-caption" class="visually-hidden">{{ 'settingsPage.securityAccess.loginHistoryTitle' | translate }}</caption>
             <thead>
               <tr>
-                <th>{{ 'settingsPage.securityAccess.timestamp' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.event' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.actor' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.ipAddress' | translate }}</th>
-                <th>{{ 'settingsPage.securityAccess.details' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.timestamp' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.event' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.actor' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.ipAddress' | translate }}</th>
+                <th scope="col">{{ 'settingsPage.securityAccess.details' | translate }}</th>
               </tr>
             </thead>
             <tbody>

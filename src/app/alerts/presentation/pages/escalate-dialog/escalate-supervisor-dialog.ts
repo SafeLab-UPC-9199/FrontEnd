@@ -39,7 +39,15 @@ export class EscalateSupervisorDialog {
     'incident.escalate.reasons.other'
   ];
 
+  readonly roles = [
+    'SUPERVISOR',
+    'SAFETY_MANAGER',
+    'COORDINATOR',
+    'DIRECTOR_OF_QUALITY'
+  ];
+
   selectedReason = signal('');
+  selectedRole = signal('SUPERVISOR');
   message = signal('');
   notifyEmail = signal(true);
   notifyInApp = signal(true);
@@ -60,6 +68,7 @@ export class EscalateSupervisorDialog {
   send(): void {
     this.dialogRef.close({
       reason: this.selectedReason(),
+      nextRole: this.selectedRole(),
       message: this.message(),
       notifyEmail: this.notifyEmail(),
       notifyInApp: this.notifyInApp()

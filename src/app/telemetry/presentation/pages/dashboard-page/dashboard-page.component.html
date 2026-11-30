@@ -1,6 +1,6 @@
 <div class="page-body">
 
-  <!-- ① EMERGENCY BANNER — solo si hay alertas críticas -->
+  <!-- ① EMERGENCY BANNER - solo si hay alertas críticas -->
   @if (dashboardStore.stats(); as stats) {
     @if (stats.activeAlerts > 0) {
       <div class="alert-banner">
@@ -67,7 +67,7 @@
               <span [class]="'severity-pill ' + alert.severity.toLowerCase()">{{ ('dashboard.severity.' + alert.severity.toLowerCase()) | translate }}</span>
               <span class="alert-row-time">{{ alert.timeAgo }}</span>
             </div>
-            <div class="alert-row-title">{{ alert.labName }} — {{ alert.title }}</div>
+            <div class="alert-row-title">{{ alert.labName }} - {{ alert.title }}</div>
             <div class="alert-row-lab">{{ alert.description }}</div>
           </div>
           <mat-icon class="investigate-arrow">arrow_forward_ios</mat-icon>

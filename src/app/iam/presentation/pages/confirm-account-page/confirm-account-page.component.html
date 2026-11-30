@@ -19,16 +19,16 @@
 
       <!-- Error Message -->
       @if (authStore.error()) {
-        <div class="login-error-message" style="color: #ef4444; background-color: #fef2f2; border: 1px solid #fee2e2; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #ef4444;">error_outline</mat-icon>
+        <div class="login-error-message" role="alert" style="color: #b91c1c; background-color: #fef2f2; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #b91c1c;">error_outline</mat-icon>
           <span>{{ authStore.error() }}</span>
         </div>
       }
 
       <!-- Resend Success Message -->
       @if (resendSuccess) {
-        <div class="login-success-message" style="color: #10b981; background-color: #ecfdf5; border: 1px solid #d1fae5; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #10b981;">check_circle_outline</mat-icon>
+        <div class="login-success-message" role="status" style="color: #065f46; background-color: #ecfdf5; border: 1px solid #a7f3d0; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #065f46;">check_circle_outline</mat-icon>
           <span>{{ 'iam.confirmAccount.resendSuccess' | translate }}</span>
         </div>
       }
@@ -39,7 +39,7 @@
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>{{ 'iam.confirmAccount.emailLabel' | translate }}</mat-label>
           <mat-icon matPrefix>mail_outline</mat-icon>
-          <input matInput type="email" [(ngModel)]="email" name="email" id="confirm-email" readonly [disabled]="true" />
+          <input matInput type="email" [(ngModel)]="email" name="email" id="confirm-email" autocomplete="username" spellcheck="false" readonly [disabled]="true" />
         </mat-form-field>
 
         <!-- Verification Code -->
@@ -47,7 +47,9 @@
           <mat-label>{{ 'iam.confirmAccount.codeLabel' | translate }}</mat-label>
           <mat-icon matPrefix>lock_open</mat-icon>
           <input matInput type="text" [placeholder]="'iam.confirmAccount.codePlaceholder' | translate"
-                 [(ngModel)]="code" name="code" autocomplete="off" id="confirm-code"
+                 [(ngModel)]="code" #confirmCodeCtrl="ngModel" name="code"
+                 autocomplete="one-time-code" inputmode="numeric" spellcheck="false" enterkeyhint="done" id="confirm-code"
+                 [attr.aria-invalid]="confirmCodeCtrl.invalid && (confirmCodeCtrl.touched || confirmCodeCtrl.dirty) ? 'true' : 'false'"
                  [disabled]="authStore.loading()" required minlength="6" maxlength="10" />
         </mat-form-field>
 

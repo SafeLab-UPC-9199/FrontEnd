@@ -71,7 +71,7 @@ export class LaboratoryDetailPageComponent implements OnInit {
         { label: 'routes.laboratories.title', url: '/laboratories' }
       ]);
 
-      this.topbarActionService.setTitle(lab.name + ' — ' + lab.type);
+      this.topbarActionService.setTitle(lab.name + ' - ' + lab.type);
 
       const sensorsText = this.translateService.instant('laboratoriesDetail.sensorsActive') || 'sensors active';
       this.topbarActionService.setSubtitle(

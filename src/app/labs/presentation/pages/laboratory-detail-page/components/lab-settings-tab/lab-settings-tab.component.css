@@ -124,12 +124,17 @@
 
 .custom-input {
   border: none;
-  outline: none;
   width: 100%;
   font-size: 14px;
   color: #0f172a;
   background: transparent;
   font-family: inherit;
+}
+
+.custom-input:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .custom-input::placeholder {
@@ -140,13 +145,17 @@
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   padding: 12px;
-  outline: none;
   font-size: 14px;
   color: #0f172a;
   background: #ffffff;
   font-family: inherit;
   resize: vertical;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.custom-textarea:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
 }
 
 .custom-textarea:focus {
@@ -160,7 +169,6 @@
   color: #0f172a;
   background: transparent;
   border: none;
-  outline: none;
 }
 
 ::ng-deep .custom-select-control .mat-mdc-select-trigger {

@@ -7,7 +7,7 @@
      </div>
      <div class="header-text">
        <h2>{{ 'incident.details.escalateSupervisor' | translate }}</h2>
-       <p>{{ data.equipmentName }} — {{ data.incidentDescription }}</p>
+       <p>{{ data.equipmentName }} - {{ data.incidentDescription }}</p>
      </div>
    </div>
  
@@ -15,8 +15,9 @@
  
      <!-- ESCALATION REASON -->
      <div class="field-group">
-       <label class="field-label">{{ 'incident.escalate.escalation_reason' | translate }}</label>
+       <label class="field-label" for="escalation-reason-select">{{ 'incident.escalate.escalation_reason' | translate }}</label>
        <select
+         id="escalation-reason-select"
          class="custom-select"
          [ngModel]="selectedReason()"
          (ngModelChange)="selectedReason.set($event)"
@@ -27,11 +28,26 @@
          }
        </select>
      </div>
+
+     <div class="field-group">
+       <label class="field-label" for="escalation-role-select">{{ 'incident.escalate.target_role' | translate }}</label>
+       <select
+         id="escalation-role-select"
+         class="custom-select"
+         [ngModel]="selectedRole()"
+         (ngModelChange)="selectedRole.set($event)"
+       >
+         @for (role of roles; track role) {
+           <option [value]="role">{{ ('incident.escalate.roles.' + role) | translate }}</option>
+         }
+       </select>
+     </div>
  
      <!-- MESSAGE -->
      <div class="field-group">
-       <label class="field-label">{{ 'incident.escalate.message_to_supervisor' | translate }} <span class="optional">({{ 'incident.resolve.optional' | translate }})</span></label>
+       <label class="field-label" for="escalation-message-input">{{ 'incident.escalate.message_to_supervisor' | translate }} <span class="optional">({{ 'incident.resolve.optional' | translate }})</span></label>
        <textarea
+         id="escalation-message-input"
          class="custom-textarea"
          [placeholder]="'incident.escalate.add_context_for_the' | translate"
          [ngModel]="message()"
@@ -42,25 +58,27 @@
  
      <!-- NOTIFY VIA -->
      <div class="field-group">
-       <label class="field-label">{{ 'incident.escalate.notify_via' | translate }}</label>
+       <span class="field-label">{{ 'incident.escalate.notify_via' | translate }}</span>
        <div class="notify-buttons">
          <button
            class="notify-btn"
            [class.active]="notifyEmail()"
+           [attr.aria-pressed]="notifyEmail()"
            (click)="toggleEmail()"
            type="button"
          >
            <mat-icon>email</mat-icon>
-           Email
+           {{ 'incident.escalate.email_channel' | translate }}
          </button>
          <button
            class="notify-btn"
            [class.active]="notifyInApp()"
+           [attr.aria-pressed]="notifyInApp()"
            (click)="toggleInApp()"
            type="button"
          >
            <mat-icon>notifications</mat-icon>
-           In-app notification
+           {{ 'incident.escalate.in_app_channel' | translate }}
          </button>
        </div>
      </div>

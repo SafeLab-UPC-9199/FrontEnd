@@ -10,7 +10,7 @@ import { AlertsStore } from '../../../application/alerts.store';
 import { Alert } from '../../../domain/model/alert.entity';
 import { LaboratoryStore } from '../../../../labs/application/laboratory.store';
 
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 interface LocalAlert {
   id: number;
@@ -25,7 +25,7 @@ interface LocalAlert {
 }
 
 interface AlertGroup {
-  severity: 'CRITICAL' | 'WARNING' | 'RESOLVED TODAY';
+  severity: 'CRITICAL' | 'WARNING' | 'INFO' | 'RESOLVED TODAY';
   count: number;
   colorClass: string;
   pillClass: string;
@@ -51,6 +51,7 @@ export class AlertsPage implements OnInit {
   private readonly router = inject(Router);
   private readonly alertsStore = inject(AlertsStore);
   private readonly laboratoryStore = inject(LaboratoryStore);
+  private readonly translate = inject(TranslateService);
 
   ngOnInit(): void {
     this.alertsStore.loadAlerts();
@@ -61,8 +62,8 @@ export class AlertsPage implements OnInit {
 
   readonly alerts = this.alertsStore.alerts;
   readonly loading = this.alertsStore.loading;
+  readonly error = this.alertsStore.error;
 
-  // Filter signals
   readonly searchQuery = signal('');
   readonly selectedSeverity = signal('All');
   readonly selectedLab = signal('All');
@@ -89,7 +90,10 @@ export class AlertsPage implements OnInit {
       if (lab !== 'All' && alert.labName !== lab) {
         return false;
       }
-      if (status !== 'All' && alert.status.toUpperCase() !== status.toUpperCase()) {
+      if (status === 'ACTIVE' && this.isCompletedStatus(alert.status)) {
+        return false;
+      }
+      if (status !== 'All' && status !== 'ACTIVE' && alert.status.toUpperCase() !== status.toUpperCase()) {
         return false;
       }
       return true;
@@ -98,10 +102,10 @@ export class AlertsPage implements OnInit {
 
   readonly summaryCards = computed(() => {
     const list: Alert[] = this.alerts();
-    const critical = list.filter((a: Alert) => a.status.toLowerCase() !== 'resolved' && a.severity.toLowerCase() === 'critical').length;
-    const warning = list.filter((a: Alert) => a.status.toLowerCase() !== 'resolved' && a.severity.toLowerCase() === 'warning').length;
-    const info = list.filter((a: Alert) => a.status.toLowerCase() !== 'resolved' && a.severity.toLowerCase() === 'info').length;
-    const resolved = list.filter((a: Alert) => a.status.toLowerCase() === 'resolved').length;
+    const critical = list.filter((a: Alert) => !this.isCompletedStatus(a.status) && a.severity.toLowerCase() === 'critical').length;
+    const warning = list.filter((a: Alert) => !this.isCompletedStatus(a.status) && a.severity.toLowerCase() === 'warning').length;
+    const info = list.filter((a: Alert) => !this.isCompletedStatus(a.status) && a.severity.toLowerCase() === 'info').length;
+    const resolved = list.filter((a: Alert) => this.isCompletedStatus(a.status)).length;
 
     return [
       { title: 'alerts.summary.critical', subtitle: 'alerts.summary.alerts', value: critical, class: 'card-critical' },
@@ -113,9 +117,10 @@ export class AlertsPage implements OnInit {
 
   readonly alertGroups = computed<AlertGroup[]>(() => {
     const list: Alert[] = this.filteredAlerts();
-    const criticalItems = list.filter((a: Alert) => a.status.toLowerCase() !== 'resolved' && a.severity.toLowerCase() === 'critical');
-    const warningItems = list.filter((a: Alert) => a.status.toLowerCase() !== 'resolved' && a.severity.toLowerCase() === 'warning');
-    const resolvedItems = list.filter((a: Alert) => a.status.toLowerCase() === 'resolved');
+    const criticalItems = list.filter((a: Alert) => !this.isCompletedStatus(a.status) && a.severity.toLowerCase() === 'critical');
+    const warningItems = list.filter((a: Alert) => !this.isCompletedStatus(a.status) && a.severity.toLowerCase() === 'warning');
+    const infoItems = list.filter((a: Alert) => !this.isCompletedStatus(a.status) && a.severity.toLowerCase() === 'info');
+    const resolvedItems = list.filter((a: Alert) => this.isCompletedStatus(a.status));
 
     return [
       {
@@ -133,6 +138,13 @@ export class AlertsPage implements OnInit {
         items: warningItems.map(a => this.mapToLocalAlert(a))
       },
       {
+        severity: 'INFO',
+        count: infoItems.length,
+        colorClass: 'text-blue',
+        pillClass: 'pill-info',
+        items: infoItems.map(a => this.mapToLocalAlert(a))
+      },
+      {
         severity: 'RESOLVED TODAY',
         count: resolvedItems.length,
         colorClass: 'text-green',
@@ -142,6 +154,11 @@ export class AlertsPage implements OnInit {
     ];
   });
 
+  private isCompletedStatus(status: string): boolean {
+    const s = (status || '').toLowerCase();
+    return s === 'resolved' || s === 'closed';
+  }
+
   private mapToLocalAlert(alert: Alert): LocalAlert {
     const desc = alert.description || '';
     const sensorMatch = desc.match(/Sensor\s+[\w\-]+/i);
@@ -150,8 +167,8 @@ export class AlertsPage implements OnInit {
     const labs = this.laboratoryStore.allLaboratories();
     const lab = labs.find(l => l.id === alert.laboratoryId);
     const location = lab
-      ? `${lab.building} — ${lab.name}`
-      : (alert.labLocation || alert.labName || 'Main Laboratory');
+      ? `${lab.building} - ${lab.name}`
+      : (alert.labLocation || alert.labName || this.translate.instant('alerts.mainLaboratory'));
 
     return {
       id: alert.id,
@@ -161,7 +178,7 @@ export class AlertsPage implements OnInit {
       sensor: sensor,
       description: alert.description,
       duration: '38 min',
-      resolvedBy: alert.status.toLowerCase() === 'resolved' ? 'Resolved · Just now' : undefined
+      resolvedBy: this.isCompletedStatus(alert.status) ? this.translate.instant('alerts.resolvedJustNow') : undefined
     };
   }
 

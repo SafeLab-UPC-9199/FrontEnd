@@ -93,7 +93,6 @@
 
 .threshold-input-wrapper input {
   border: none;
-  outline: none;
   background: transparent;
   width: 100%;
   font-size: 14px;
@@ -101,6 +100,12 @@
   padding-right: 4px;
   color: #1E293B;
   font-weight: 500;
+}
+
+.threshold-input-wrapper input:focus-visible {
+  outline: 2px solid var(--primary-color, #1976d2);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .threshold-input-wrapper input::-webkit-outer-spin-button,
