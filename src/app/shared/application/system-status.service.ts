@@ -25,7 +25,7 @@ export class SystemStatusService {
       .pipe(
         switchMap(() => 
           this.http.get<{ status: string }>(this.endpointUrl).pipe(
-            map(response => response.status === 'CONNECTED' ? 'CONNECTED' as const : 'DISCONNECTED' as const),
+            map(response => response.status === 'DISCONNECTED' ? 'DISCONNECTED' as const : 'CONNECTED' as const),
             catchError(() => of('SERVER_ERROR' as const))
           )
         ),
