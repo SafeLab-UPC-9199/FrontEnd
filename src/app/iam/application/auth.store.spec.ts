@@ -113,6 +113,28 @@ describe('AuthStore', () => {
     expect(store.error()).toBe('Email already registered');
   });
 
+  it('redirects to confirm-account on HTTP 409 with EMAIL_ALREADY_EXISTS_UNCONFIRMED', () => {
+    const store = TestBed.inject(AuthStore);
+    portSpy.signUp.and.returnValue(
+      throwError(() => ({ status: 409, error: { message: 'EMAIL_ALREADY_EXISTS_UNCONFIRMED' } }))
+    );
+
+    store.signUp('unconfirmed@lab.org', 'secret123', 'Unconfirmed User');
+    expect(store.error()).toBe('This email is already registered but unconfirmed. Redirecting to verification...');
+    expect(router.navigate).toHaveBeenCalledWith(['/confirm-account'], { queryParams: { email: 'unconfirmed@lab.org' } });
+  });
+
+  it('redirects to confirm-account on HTTP 400 with EMAIL_ALREADY_EXISTS_UNCONFIRMED', () => {
+    const store = TestBed.inject(AuthStore);
+    portSpy.signUp.and.returnValue(
+      throwError(() => ({ status: 400, error: { message: 'EMAIL_ALREADY_EXISTS_UNCONFIRMED' } }))
+    );
+
+    store.signUp('unconfirmed400@lab.org', 'secret123', 'Unconfirmed User');
+    expect(store.error()).toBe('This email is already registered but unconfirmed. Redirecting to verification...');
+    expect(router.navigate).toHaveBeenCalledWith(['/confirm-account'], { queryParams: { email: 'unconfirmed400@lab.org' } });
+  });
+
   it('redirects to confirm-account on HTTP 401 when unconfirmed email is returned', () => {
     const store = TestBed.inject(AuthStore);
     portSpy.signIn.and.returnValue(

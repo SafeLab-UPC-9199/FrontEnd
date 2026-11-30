@@ -35,7 +35,7 @@ export class AuthStore {
     this.errorSignal.set(null);
 
     this.authPort.signIn(email, password, totpCode, backupCode).pipe(
-      timeout(10000),
+      timeout(45000),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
@@ -64,7 +64,7 @@ export class AuthStore {
     this.errorSignal.set(null);
 
     this.authPort.signUp(email, password, fullName).pipe(
-      timeout(10000),
+      timeout(45000),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
@@ -75,19 +75,15 @@ export class AuthStore {
         let errorMsg = 'Failed to register account. Please try again.';
         if (err.name === 'TimeoutError') {
           errorMsg = 'Connection timed out. Please try again.';
+        } else if ((err.status === 409 || err.status === 400) && err.error?.message === 'EMAIL_ALREADY_EXISTS_UNCONFIRMED') {
+          errorMsg = 'This email is already registered but unconfirmed. Redirecting to verification...';
+          this.router.navigate(['/confirm-account'], { queryParams: { email } });
         } else if (err.status === 409) {
           errorMsg = err.error?.message || 'This email is already registered. Please sign in instead.';
         } else if (err.status === 400) {
-          if (err.error?.message === 'EMAIL_ALREADY_EXISTS_UNCONFIRMED') {
-            errorMsg = 'This email is already registered but unconfirmed. Redirecting to verification...';
-            setTimeout(() => {
-              this.router.navigate(['/confirm-account'], { queryParams: { email } });
-            }, 3000);
-          } else if (err.error?.message === 'EMAIL_ALREADY_EXISTS') {
-            errorMsg = 'This email is already registered. Please sign in instead.';
-          } else {
-            errorMsg = err.error?.message || 'Email already registered or invalid invitation.';
-          }
+          errorMsg = err.error?.message === 'EMAIL_ALREADY_EXISTS'
+            ? 'This email is already registered. Please sign in instead.'
+            : err.error?.message || 'Email already registered or invalid invitation.';
         } else if (err.status === 0) {
           errorMsg = 'Cannot connect to the authorization server.';
         }
@@ -101,7 +97,7 @@ export class AuthStore {
     this.errorSignal.set(null);
 
     this.authPort.cleanTestUsers().pipe(
-      timeout(10000),
+      timeout(45000),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
@@ -115,7 +111,7 @@ export class AuthStore {
     this.errorSignal.set(null);
 
     this.authPort.confirmAccount(email, code).pipe(
-      timeout(10000),
+      timeout(45000),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
@@ -139,7 +135,7 @@ export class AuthStore {
     this.errorSignal.set(null);
 
     this.authPort.resendCode(email).pipe(
-      timeout(10000),
+      timeout(45000),
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
