@@ -103,6 +103,32 @@ describe('AuthStore', () => {
     expect(store.currentUser()?.atRisk).toBeTrue();
   });
 
+  it('navigates to login with confirmed=true and email on direct signUp (confirmed: true)', () => {
+    const store = TestBed.inject(AuthStore);
+    portSpy.signUp.and.returnValue(
+      of({ id: 10, email: 'new@lab.org', fullName: 'New User', roles: ['ROLE_USER'], confirmed: true })
+    );
+
+    store.signUp('new@lab.org', 'secret123', 'New User');
+    expect(store.error()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { confirmed: 'true', email: 'new@lab.org' }
+    });
+  });
+
+  it('navigates to confirm-account when signUp returns confirmed: false', () => {
+    const store = TestBed.inject(AuthStore);
+    portSpy.signUp.and.returnValue(
+      of({ id: 11, email: 'pending@lab.org', fullName: 'Pending User', roles: ['ROLE_USER'], confirmed: false })
+    );
+
+    store.signUp('pending@lab.org', 'secret123', 'Pending User');
+    expect(store.error()).toBeNull();
+    expect(router.navigate).toHaveBeenCalledWith(['/confirm-account'], {
+      queryParams: { email: 'pending@lab.org' }
+    });
+  });
+
   it('maps HTTP 409 on signUp to duplicate account message', () => {
     const store = TestBed.inject(AuthStore);
     portSpy.signUp.and.returnValue(
@@ -111,6 +137,12 @@ describe('AuthStore', () => {
 
     store.signUp('dup@lab.org', 'secret123', 'Dup User');
     expect(store.error()).toBe('Email already registered');
+
+    portSpy.signUp.and.returnValue(
+      throwError(() => ({ status: 409, error: {} }))
+    );
+    store.signUp('dup2@lab.org', 'secret123', 'Dup User');
+    expect(store.error()).toBe('This email is already registered. Please sign in instead.');
   });
 
   it('redirects to confirm-account on HTTP 409 with EMAIL_ALREADY_EXISTS_UNCONFIRMED', () => {

@@ -23,3 +23,11 @@ export interface SignUpRequest {
   fullName: string;
   roles: string[];
 }
+
+export interface SignUpResponse {
+  id: number;
+  email: string;
+  fullName: string;
+  roles: string[];
+  confirmed?: boolean;
+}

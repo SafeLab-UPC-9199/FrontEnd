@@ -68,8 +68,12 @@ export class AuthStore {
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.loadingSignal.set(false))
     ).subscribe({
-      next: () => {
-        this.router.navigate(['/confirm-account'], { queryParams: { email } });
+      next: (res) => {
+        if (res?.confirmed === false) {
+          this.router.navigate(['/confirm-account'], { queryParams: { email } });
+          return;
+        }
+        this.router.navigate(['/login'], { queryParams: { confirmed: 'true', email } });
       },
       error: (err) => {
         let errorMsg = 'Failed to register account. Please try again.';
