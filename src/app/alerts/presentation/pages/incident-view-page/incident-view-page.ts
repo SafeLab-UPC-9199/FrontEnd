@@ -57,19 +57,48 @@ export class IncidentViewPage {
     return currentAlert?.labLocation || 'Building C - Level 1';
   });
 
+  readonly latestLabReading = computed(() => {
+    const labId = this.alert()?.laboratoryId?.toString();
+    if (!labId) return undefined;
+    const pts = this.historicalReadings()
+      .map(r => ({ t: new Date(r.date).getTime(), v: r.values[labId] }))
+      .filter(p => p.v !== undefined && !isNaN(p.v))
+      .sort((a, b) => a.t - b.t);
+    return pts.length ? pts[pts.length - 1].v : undefined;
+  });
+
   readonly currentValue = computed(() => {
     const currentAlert = this.alert();
-    return currentAlert?.metrics?.find(m => m.label === 'currentValue')?.value || 'N/A';
+    const val = currentAlert?.metrics?.find(m => m.label === 'currentValue')?.value;
+    if (val && val !== 'N/A') return val;
+    const latest = this.latestLabReading();
+    if (latest !== undefined) return `${latest.toFixed(2)}${this.metricFallbackUnit()}`;
+    return '--';
   });
 
   readonly thresholdValue = computed(() => {
     const currentAlert = this.alert();
-    return currentAlert?.metrics?.find(m => m.label === 'threshold')?.value || '8.0°C';
+    const direct = currentAlert?.metrics?.find(m => m.label === 'threshold')?.value;
+    if (direct && direct !== 'N/A') return direct;
+    const maxVal = currentAlert?.metrics?.find(m => m.label === 'maxThreshold')?.value;
+    if (maxVal && maxVal !== 'N/A') return maxVal;
+    const minVal = currentAlert?.metrics?.find(m => m.label === 'minThreshold')?.value;
+    if (minVal && minVal !== 'N/A') return minVal;
+    return '--';
   });
 
   readonly exceededByValue = computed(() => {
     const currentAlert = this.alert();
-    return currentAlert?.metrics?.find(m => m.label === 'exceededBy')?.value || 'N/A';
+    const direct = currentAlert?.metrics?.find(m => m.label === 'exceededBy')?.value;
+    if (direct && direct !== 'N/A') return direct;
+    const cur = this.currentValueAsNumber();
+    const { min, max } = this.limits();
+    if (this.currentValue() !== '--') {
+      if (max !== undefined && cur > max) return `+${(cur - max).toFixed(2)}${this.unit() || this.metricFallbackUnit()}`;
+      if (min !== undefined && cur < min) return `-${(min - cur).toFixed(2)}${this.unit() || this.metricFallbackUnit()}`;
+      if (min !== undefined || max !== undefined) return `0.00${this.unit() || this.metricFallbackUnit()}`;
+    }
+    return '--';
   });
 
   readonly affectedEquipment = computed(() => {
@@ -79,7 +108,9 @@ export class IncidentViewPage {
 
   readonly sensorId = computed(() => {
     const currentAlert = this.alert();
-    return currentAlert?.sensorName || 'N/A';
+    if (currentAlert?.sensorName && currentAlert.sensorName !== 'N/A') return currentAlert.sensorName;
+    if (currentAlert?.sensorId) return `Sensor #${currentAlert.sensorId}`;
+    return '--';
   });
 
   readonly sensorType = computed(() => {
@@ -89,8 +120,18 @@ export class IncidentViewPage {
 
   readonly lastCalibration = computed(() => {
     const currentAlert = this.alert();
-    return currentAlert?.metrics?.find(m => m.label === 'lastCalibration')?.value || 'N/A';
+    const val = currentAlert?.metrics?.find(m => m.label === 'lastCalibration')?.value;
+    if (val && val !== 'N/A') return val;
+    if (currentAlert?.createdAt) return currentAlert.createdAt.toISOString().slice(0, 10);
+    return '--';
   });
+
+  private metricFallbackUnit(): string {
+    const key = this.metricKey();
+    if (key === 'co2') return ' ppm';
+    if (key === 'humidity') return '%';
+    return '°C';
+  }
 
   readonly signalStrength = computed(() => {
     const currentAlert = this.alert();

@@ -83,18 +83,31 @@ export class GenerateReportDialog implements OnInit {
   }
 
   onPreview(): void {
-    this.generateShiftReport();
+    const html = this.buildShiftReportHtml(true);
+    const reportWindow = window.open('', '_blank');
+    if (!reportWindow) {
+      this.downloadReportHtml(html);
+      return;
+    }
+    reportWindow.document.write(html);
+    reportWindow.document.close();
   }
 
   onDownload(): void {
-    this.generateShiftReport();
+    this.downloadReportHtml(this.buildShiftReportHtml(false));
   }
 
-  private generateShiftReport(): void {
-    const reportWindow = window.open('', '_blank');
-    if (!reportWindow) {
-      return;
-    }
+  private downloadReportHtml(html: string): void {
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `safelab-shift-report-${new Date().toISOString().slice(0, 10)}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private buildShiftReportHtml(includeToolbar: boolean): string {
 
     const name = this.data.loggedInProfile?.fullName || 'Manuel Sánchez';
     const startStr = this.data.loggedInProfile?.defaultStartShift || '08:00 AM';
@@ -258,7 +271,7 @@ export class GenerateReportDialog implements OnInit {
       </table>
     `;
 
-    reportWindow.document.write(`
+    return `
       <!DOCTYPE html>
       <html>
       <head>
@@ -405,15 +418,9 @@ export class GenerateReportDialog implements OnInit {
             <div>${coordinatorSignatureTrans}</div>
           </div>
         </div>
-
-        <script>
-          window.onload = function() {
-            window.print();
-          };
-        </script>
+        ${includeToolbar ? '<div class="no-print" style="margin-top:24px;text-align:center;"><button onclick="window.print()" style="padding:10px 20px;border-radius:8px;border:none;background:#1d4ed8;color:#fff;font-weight:600;cursor:pointer;">Print / Save as PDF</button></div>' : ''}
       </body>
       </html>
-    `);
-    reportWindow.document.close();
+    `;
   }
 }
