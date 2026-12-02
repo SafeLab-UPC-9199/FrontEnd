@@ -1,7 +1,8 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatSelect, MatOption, MatSelectTrigger } from '@angular/material/select';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -16,6 +17,8 @@ import {TranslatePipe} from '@ngx-translate/core';
     MatSelectTrigger,
     MatFormField,
     MatLabel,
+    MatPrefix,
+    MatInput,
     MatButtonToggleGroup,
     MatButtonToggle,
     MatButton,
@@ -30,6 +33,7 @@ export class LaboratoriesToolbarComponent {
   locations = input.required<string[]>();
   viewMode = input.required<'grid' | 'list'>();
 
+  searchChange = output<string>();
   statusChange = output<string>();
   locationChange = output<string>();
   viewModeChange = output<'grid' | 'list'>();

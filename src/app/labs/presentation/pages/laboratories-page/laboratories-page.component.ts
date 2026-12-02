@@ -34,8 +34,7 @@ export class LaboratoriesPageComponent implements OnInit {
     this.laboratoryStore.loadFilterData();
   }
 
-  onSearchInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  onSearchInput(value: string): void {
     this.laboratoryStore.setSearchQuery(value);
   }
 

@@ -7,6 +7,20 @@
 
   <div class="toolbar-right">
 
+    <mat-form-field appearance="outline" class="filter-field search-field" subscriptSizing="dynamic">
+      <mat-label>{{ 'topbar.search' | translate }}</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        id="lab-search-input"
+        name="q"
+        type="search"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        (input)="searchChange.emit($any($event.target).value)" />
+    </mat-form-field>
+
     <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
       <mat-label>{{ 'laboratories.filters.status' | translate }}</mat-label>
       <mat-select #statusSelect id="status-filter" value="All" (selectionChange)="statusChange.emit($event.value)">

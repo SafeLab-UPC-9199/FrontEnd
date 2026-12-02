@@ -4,6 +4,7 @@
     [totalCount]="laboratoryStore.totalCount()"
     [locations]="laboratoryStore.locations()"
     [viewMode]="viewMode"
+    (searchChange)="onSearchInput($event)"
     (statusChange)="onStatusChange($event)"
     (locationChange)="onLocationChange($event)"
     (viewModeChange)="viewMode = $event" />
